@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SE Study Notes</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Noto+Sans+Malayalam:wght@400;600;700&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0f1117;
+    --card: #1a1d27;
+    --border: #2a2d3e;
+    --accent: #6ee7b7;
+    --accent2: #818cf8;
+    --accent3: #f9a8d4;
+    --accent4: #fbbf24;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --tag-bg: #1e293b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'Sora', sans-serif; min-height: 100vh; }
+  .ml { font-family: 'Noto Sans Malayalam', sans-serif; }
+
+  header {
+    padding: 2rem 1.5rem 1rem;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(180deg, #12151f 0%, var(--bg) 100%);
+  }
+  header h1 { font-size: 1.6rem; font-weight: 800; background: linear-gradient(90deg, var(--accent), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; letter-spacing: -0.5px; }
+  header p { color: var(--muted); font-size: 0.8rem; margin-top: 0.3rem; }
+
+  .progress-bar-wrap { height: 3px; background: var(--border); }
+  .progress-bar { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); transition: width 0.4s ease; }
+
+  .search-wrap { padding: 1rem 1.2rem 0.5rem; position: sticky; top: 0; z-index: 10; background: var(--bg); border-bottom: 1px solid var(--border); }
+  .search-wrap input { width: 100%; background: var(--card); border: 1px solid var(--border); color: var(--text); font-family: 'Sora', sans-serif; font-size: 0.85rem; padding: 0.6rem 1rem; border-radius: 8px; outline: none; }
+  .search-wrap input:focus { border-color: var(--accent2); }
+  .search-wrap input::placeholder { color: var(--muted); }
+
+  .topic-list { display: flex; flex-direction: column; }
+
+  .topic-item { border-bottom: 1px solid var(--border); overflow: hidden; }
+
+  .topic-header { display: flex; align-items: center; gap: 0.8rem; padding: 1rem 1.2rem; cursor: pointer; transition: background 0.2s; user-select: none; }
+  .topic-header:hover { background: rgba(255,255,255,0.03); }
+  .topic-header.done { opacity: 0.5; }
+
+  .topic-num { font-size: 0.65rem; font-weight: 700; color: var(--accent); background: rgba(110,231,183,0.08); border: 1px solid rgba(110,231,183,0.2); border-radius: 5px; padding: 0.15rem 0.4rem; min-width: 28px; text-align: center; flex-shrink: 0; }
+  .topic-title { font-size: 0.92rem; font-weight: 600; flex: 1; line-height: 1.3; }
+  .topic-ml { font-size: 0.7rem; color: var(--muted); font-family: 'Noto Sans Malayalam', sans-serif; }
+  .chevron { color: var(--muted); font-size: 0.75rem; transition: transform 0.3s; flex-shrink: 0; }
+  .chevron.open { transform: rotate(180deg); }
+
+  .check-btn { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--border); background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all 0.2s; font-size: 0.7rem; }
+  .check-btn.done { background: var(--accent); border-color: var(--accent); color: #0f1117; font-weight: 800; }
+
+  .topic-body { max-height: 0; overflow: hidden; transition: max-height 0.5s ease; background: rgba(255,255,255,0.015); }
+  .topic-body.open { max-height: 9999px; }
+
+  .topic-content { padding: 0 1.2rem 1.6rem; }
+
+  .marks-badge { display: inline-block; font-size: 0.65rem; font-weight: 700; background: rgba(129,140,248,0.12); color: var(--accent2); border: 1px solid rgba(129,140,248,0.25); border-radius: 20px; padding: 0.15rem 0.55rem; margin-bottom: 1rem; margin-top: 0.8rem; }
+
+  .section { margin-bottom: 1.2rem; }
+  .section-label { font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 0.5rem; }
+
+  .def-en { font-size: 0.83rem; line-height: 1.75; color: #cbd5e1; margin-bottom: 0.5rem; }
+  .ml-block { font-family: 'Noto Sans Malayalam', sans-serif; background: rgba(110,231,183,0.06); border-left: 3px solid var(--accent); padding: 0.65rem 0.85rem; border-radius: 0 6px 6px 0; font-size: 0.82rem; line-height: 2; color: #a7f3d0; }
+
+  .divider { height: 1px; background: var(--border); margin: 1rem 0; }
+
+  /* Key point card */
+  .kp-list { display: flex; flex-direction: column; gap: 0.75rem; }
+  .kp-card { background: #181b26; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+  .kp-en { font-size: 0.82rem; color: #e2e8f0; padding: 0.6rem 0.85rem 0.45rem; line-height: 1.65; border-bottom: 1px dashed #2a2d3e; }
+  .kp-en strong { color: var(--accent4); }
+  .kp-ml { font-family: 'Noto Sans Malayalam', sans-serif; font-size: 0.8rem; color: #93c5fd; padding: 0.45rem 0.85rem 0.6rem; line-height: 1.9; background: rgba(129,140,248,0.04); }
+
+  /* Example block */
+  .example-wrap { background: rgba(249,168,212,0.05); border-left: 3px solid var(--accent3); border-radius: 0 8px 8px 0; overflow: hidden; }
+  .example-en { font-size: 0.82rem; color: #fbcfe8; padding: 0.65rem 0.85rem 0.4rem; line-height: 1.7; border-bottom: 1px dashed rgba(249,168,212,0.15); }
+  .example-ml { font-family: 'Noto Sans Malayalam', sans-serif; font-size: 0.8rem; color: #fda4af; padding: 0.4rem 0.85rem 0.65rem; line-height: 1.95; }
+
+  .footer-stats { padding: 1rem 1.2rem; text-align: center; color: var(--muted); font-size: 0.72rem; border-top: 1px solid var(--border); }
+  .footer-stats span { color: var(--accent); font-weight: 700; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>📚 AR Study Notes</h1>
+  <p>5-Mark Notes · English + മലയാളം · 30 Topics</p>
+</header>
+<div class="progress-bar-wrap"><div class="progress-bar" id="progressBar" style="width:0%"></div></div>
+
+<div class="search-wrap">
+  <input type="text" id="searchBox" placeholder="Search topics..." oninput="filterTopics(this.value)"/>
+</div>
+
+<div class="topic-list" id="topicList"></div>
+<div class="footer-stats">Completed: <span id="doneCount">0</span> / 30 topics</div>
+
+<script>
+const topics = [
+  {
+    "module": 1,
+    "num": 1,
+    "title": "Production Systems – Facilities & Manufacturing Support Systems",
+    "ml_title": "Production Systems – Facilities & Manufacturing Support Systems",
+    "def_en": "A production system is a collection of people, equipment, and procedures organized to perform the manufacturing operations of a company. It has two core components: Facilities (physical resources like machines, factory, plant layout) and Manufacturing Support Systems (people and procedures that manage production — planning, control, design, business functions).",
+    "def_ml": "ഒരു company-യുടെ manufacturing operations നടത്തുന്നതിന് ആവശ്യമായ people, equipment, procedures ഒക്കെ ചേർന്നതാണ് Production System. ഇതിന് രണ്ട് core parts ഉണ്ട്: Facilities (machines, factory, plant layout പോലുള്ള physical resources) ഉം Manufacturing Support Systems (planning, control, design, business functions നടത്തുന്ന people & procedures) ഉം.",
+    "keypoints": [
+      { "en": "<strong>Facilities:</strong> Physical resources — factory building, machines, tooling, material handling equipment, computer systems, and plant layout (physical arrangement of equipment).", "ml": "Factory building, machines, tools, material handling equipment, computer systems ഒക്കെ ഉൾപ്പെടുന്ന physical resources ആണ് Facilities. Equipment-ന്റെ arrangement-ഐ plant layout എന്ന് വിളിക്കുന്നു." },
+      { "en": "<strong>Manufacturing Support Systems:</strong> People and procedures that manage production — includes Business Functions, Product Design, Manufacturing Planning, and Manufacturing Control.", "ml": "Production manage ചെയ്യുന്ന people & procedures. Business Functions, Product Design, Manufacturing Planning, Manufacturing Control എന്നിവ ഉൾപ്പെടുന്നു." },
+      { "en": "<strong>Manual Work Systems:</strong> Workers perform tasks using only hand tools — no powered machines (e.g., quality inspectors, assembly teams).", "ml": "Powered machines ഇല്ലാതെ, hand tools മാത്രം ഉപയോഗിച്ച് workers ജോലി ചെയ്യുന്ന system. ഉദാ: quality inspectors, assembly teams." },
+      { "en": "<strong>Worker-Machine Systems:</strong> Human workers operate powered machines (e.g., a worker operating a CNC lathe or rolling mill).", "ml": "Human workers powered machines operate ചെയ്യുന്ന system. ഉദാ: CNC lathe operate ചെയ്യുന്ന worker, rolling mill operator." },
+      { "en": "<strong>Automated Systems:</strong> Machines perform the process without direct human participation, guided by a program and control system. Two levels: Semi-automated (human assists per cycle) and Fully automated (runs many cycles without human attention).", "ml": "Machines program-ന്റെ control-ൽ direct human participation ഇല്ലാതെ process ചെയ്യുന്ന system. Semi-automated (human ഓരോ cycle-ഉം assist ചെയ്യുന്നു) ഉം Fully automated (human attention ഇല്ലാതെ ഒരുപാട് cycles run ചെയ്യുന്നു) ഉം ഉണ്ട്." }
+    ],
+    "ex_en": "Think of a car factory. The machines, robots, conveyor belts, and the building itself are the Facilities. The team that plans production schedules, manages inventory, designs the car, and handles sales/billing — that's the Manufacturing Support System. Workers using hand tools = Manual; a worker operating a welding machine = Worker-Machine; a robot welding automatically = Automated.",
+    "ex_ml": "ഒരു car factory ചിന്തിക്കൂ. Machines, robots, conveyor belts, building ഒക്കെ Facilities. Production schedule plan ചെയ്യുന്ന team, inventory manage ചെയ്യുന്നവർ, car design ചെയ്യുന്നവർ, sales/billing handle ചെയ്യുന്നവർ — ഇവരെല്ലാം Manufacturing Support System. Hand tools ഉപയോഗിക്കുന്ന worker = Manual; welding machine operate ചെയ്യുന്ന worker = Worker-Machine; automatically weld ചെയ്യുന്ന robot = Automated."
+  },
+  {
+    "module": 1,
+    "num": 2,
+    "title": "Automation in Production Systems – Two Major Categories",
+    "ml_title": "Production Systems-ലെ Automation – രണ്ട് Major Categories",
+    "def_en": "Automation refers to the use of mechanical, electronic, and computer-based systems to operate and control production. In a production system, some elements may be automated while others remain manual. Automation has two main categories: (1) Automation of manufacturing systems on the factory floor, and (2) Computerization of manufacturing support systems. Their combined use is called Computer-Integrated Manufacturing (CIM).",
+    "def_ml": "Mechanical, electronic, computer-based systems ഉപയോഗിച്ച് production operate ചെയ്യുകയും control ചെയ്യുകയും ചെയ്യുന്നതിനെ Automation എന്ന് പറയുന്നു. ഇതിന്റെ രണ്ട് main categories: (1) Factory floor-ലെ manufacturing systems-ന്റെ automation, (2) Manufacturing support systems-ന്റെ computerization. ഇവ രണ്ടും ഒരുമിച്ച് ഉപയോഗിക്കുന്നതിനെ Computer-Integrated Manufacturing (CIM) എന്ന് വിളിക്കുന്നു.",
+    "keypoints": [
+      { "en": "<strong>Category 1 – Automated Manufacturing Systems:</strong> Operate on physical products in the factory; perform processing, assembly, inspection, material handling with minimal human involvement.", "ml": "Factory-ൽ physical products-ൽ directly operate ചെയ്യുന്നു; processing, assembly, inspection, material handling ഒക്കെ minimal human involvement-ൽ ചെയ്യുന്നു." },
+      { "en": "<strong>Category 2 – Computerized Manufacturing Support Systems:</strong> Reduce manual and clerical work in product design, manufacturing planning, control, and business functions using computers.", "ml": "Product design, manufacturing planning, control, business functions ഒക്കെ manual/clerical work കുറക്കാൻ computers ഉപയോഗിക്കുന്നു." },
+      { "en": "<strong>CIM (Computer-Integrated Manufacturing):</strong> The integrated use of computers in all manufacturing activities — design (CAD), manufacturing (CAM), planning, and control — to form one connected system.", "ml": "Design (CAD), manufacturing (CAM), planning, control ഒക്കെ computers ഉപയോഗിച്ച് integrate ചെയ്ത് ഒരൊറ്റ connected system ആക്കുന്നതാണ് CIM." },
+      { "en": "<strong>CAD:</strong> Computer-Aided Design — uses computer graphics to support product creation, modification, and analysis.", "ml": "Computer graphics ഉപയോഗിച്ച് product create ചെയ്യൽ, modify ചെയ്യൽ, analyze ചെയ്യൽ ഒക്കെ support ചെയ്യുന്നു." },
+      { "en": "<strong>CAM:</strong> Computer-Aided Manufacturing — uses design data to generate machining instructions, NC code, optimize tool paths.", "ml": "Design data ഉപയോഗിച്ച് machining instructions, NC code generation, tool path optimization ഒക്കെ ചെയ്യുന്നു." }
+    ],
+    "ex_en": "A smartphone factory: robots on the assembly line automatically solder components (Category 1 automation). The same factory uses software to plan production schedules, manage supplier orders, and do quality reporting (Category 2 computerization). Together, these form CIM.",
+    "ex_ml": "ഒരു smartphone factory: assembly line-ൽ robots automatically components solder ചെയ്യുന്നു (Category 1). ആ factory-ൽ software ഉപയോഗിച്ച് production schedule plan ചെയ്യുന്നു, supplier orders manage ചെയ്യുന്നു, quality reports ഉണ്ടാക്കുന്നു (Category 2). ഇവ രണ്ടും ചേർന്നതാണ് CIM."
+  },
+  {
+    "module": 1,
+    "num": 3,
+    "title": "Fixed Automation, Programmable Automation & Flexible Automation",
+    "ml_title": "Fixed, Programmable & Flexible Automation",
+    "def_en": "Automated manufacturing systems are classified into three types based on flexibility and production volume: Fixed Automation (single product, high volume), Programmable Automation (reprogrammable for different products, batch production), and Flexible Automation (automatic changeover between products, mixed production).",
+    "def_ml": "Flexibility ഉം production volume ഉം based ആയി automated manufacturing systems-ഐ മൂന്നായി classify ചെയ്യുന്നു: Fixed Automation (ഒരേ product, high volume), Programmable Automation (different products-ന് reprogram ചെയ്യാം, batch production), Flexible Automation (products തമ്മിൽ automatic changeover, mixed production).",
+    "keypoints": [
+      { "en": "<strong>Fixed Automation:</strong> Operations are fixed by equipment configuration. High initial investment, very high production rates, very low flexibility. Best for large-volume, single-product manufacturing. Examples: transfer lines, automated assembly machines.", "ml": "Equipment configuration ആൽ operations fix ആയിരിക്കും. High initial investment, very high production rate, very low flexibility. Large-volume single-product manufacturing-ന് best. ഉദാ: transfer lines, automated assembly machines." },
+      { "en": "<strong>Programmable Automation:</strong> Operation sequence is controlled by a program that can be changed for different products. High investment in general-purpose equipment, lower production rate than fixed, high flexibility, suitable for batch production. Examples: CNC machines, industrial robots, PLCs.", "ml": "Program change ചെയ്ത് different products-ന് adapt ചെയ്യാം. General-purpose equipment-ൽ high investment, fixed-ഐ ക്കാൾ lower production rate, high flexibility, batch production-ന് suitable. ഉദാ: CNC machines, industrial robots, PLCs." },
+      { "en": "<strong>Flexible Automation:</strong> Produces different products with almost no changeover time, controlled by computers. Continuous production of mixed products. High investment, medium production rate, very high flexibility. Example: Flexible Manufacturing Systems (FMS).", "ml": "Computer control-ൽ changeover time ഇല്ലാതെ different products produce ചെയ്യുന്നു. Mixed products-ന്റെ continuous production. High investment, medium production rate, very high flexibility. ഉദാ: FMS." }
+    ],
+    "ex_en": "Imagine a soft drink factory: a machine that only bottles Coca-Cola at full speed = Fixed Automation. A CNC machine in a workshop that can be reprogrammed to machine different parts in batches = Programmable Automation. A modern FMS factory floor that smoothly switches between producing 5 different car components without stopping = Flexible Automation.",
+    "ex_ml": "ഒരു soft drink factory imagine ചെയ്യൂ: Coca-Cola മാത്രം bottle ചെയ്യുന്ന full-speed machine = Fixed Automation. Workshop-ൽ different parts batches-ആയി machine ചെയ്യാൻ reprogram ചെയ്യാവുന്ന CNC machine = Programmable Automation. 5 different car components-ഐ stop ഇല്ലാതെ switch ചെയ്ത് produce ചെയ്യുന്ന FMS factory = Flexible Automation."
+  },
+  {
+    "module": 1,
+    "num": 4,
+    "title": "Reasons for Automating Manufacturing Systems (10 Points)",
+    "ml_title": "Manufacturing Automate ചെയ്യാനുള്ള കാരണങ്ങൾ (10 Points)",
+    "def_en": "Companies invest in manufacturing automation and CIM for strategic, economic, safety, and competitive reasons. Here are the 10 key reasons to justify automation.",
+    "def_ml": "Strategic, economic, safety, competitive reasons ഒക്കെ ഉള്ളതിനാൽ companies manufacturing automation ഉം CIM ഉം-ൽ invest ചെയ്യുന്നു. Automation justify ചെയ്യാനുള്ള 10 key reasons:",
+    "keypoints": [
+      { "en": "<strong>1. Increase Labor Productivity:</strong> Automation increases production rate and output per hour of labor input.", "ml": "Production rate കൂടുന്നു; ഓരോ labor hour-ഉം കൂടുതൽ output produce ചെയ്യുന്നു." },
+      { "en": "<strong>2. Reduce Labor Cost:</strong> Rising wages make automation economically justifiable; machines replace humans to reduce unit product cost.", "ml": "Wages കൂടുമ്പോൾ automation economically justify ആകുന്നു; machines humans-ഐ replace ചെയ്ത് unit cost കുറക്കുന്നു." },
+      { "en": "<strong>3. Mitigate Labor Shortages:</strong> In countries with labor shortages, automation substitutes for unavailable workers.", "ml": "Labor shortage ഉള്ള countries-ൽ automation workers-ഐ substitute ചെയ്യുന്നു." },
+      { "en": "<strong>4. Reduce Routine/Boring Tasks:</strong> Social value in automating repetitive, fatiguing, and unpleasant tasks — improves worker satisfaction.", "ml": "Boring, repetitive, fatiguing tasks automate ചെയ്ത് workers-ന്റെ working conditions improve ചെയ്യുന്നു — social value ഉണ്ട്." },
+      { "en": "<strong>5. Improve Worker Safety:</strong> Automation transfers workers from dangerous process participation to a safer supervisory role (OSHA 1970).", "ml": "Workers dangerous process-ൽ നിന്ന് safe supervisory role-ലേക്ക് മാറുന്നു. OSHA 1970-ന് ശേഷം ഇത് national objective ആയി." },
+      { "en": "<strong>6. Improve Product Quality:</strong> Automation produces with greater uniformity and conformance to specs; reduces defect rate.", "ml": "Greater uniformity ഉം spec conformance ഉം ഉള്ളതിനാൽ defect rate കുറയുന്നു; product quality improve ആകുന്നു." },
+      { "en": "<strong>7. Reduce Manufacturing Lead Time:</strong> Less time between customer order and delivery; also reduces work-in-process inventory.", "ml": "Customer order കിട്ടിയതു മുതൽ deliver ചെയ്യുന്നതുവരെ ഉള്ള time കുറയുന്നു; work-in-process inventory ഉം കുറയുന്നു." },
+      { "en": "<strong>8. Accomplish Processes That Cannot Be Done Manually:</strong> Some processes require precision or complexity beyond human capability (e.g., IC fabrication, CNC of complex surfaces).", "ml": "Human-ന് ചെയ്യാൻ കഴിയാത്ത precision/complexity ഉള്ള processes — ഉദാ: IC fabrication, complex surface CNC machining." },
+      { "en": "<strong>9. Avoid Cost of Not Automating:</strong> Competitors who automate gain quality, speed, and cost advantages; not automating is itself a competitive risk.", "ml": "Automate ചെയ്ത competitors-ന് quality, speed, cost advantage കിട്ടുന്നു; automate ചെയ്യാതിരിക്കൽ itself ഒരു competitive risk ആണ്." },
+      { "en": "<strong>10. Data-Driven Decision Making:</strong> Real-time monitoring enables better management decisions based on live production data.", "ml": "Real-time monitoring through automation live production data based-ആയ better management decisions enable ചെയ്യുന്നു." }
+    ],
+    "ex_en": "A car manufacturer automating spot welding: (1) More cars per hour, (2) Lower cost per car, (3) Fewer welders needed, (4) Workers get less boring jobs, (5) No worker in sparks/fumes, (6) More consistent welds, (7) Faster order-to-delivery, (8) Welds precise beyond human ability, (9) Competitors won't get ahead, (10) Live data helps managers optimize production.",
+    "ex_ml": "Car manufacturer spot welding automate ചെയ്യുന്നു: (1) Per hour കൂടുതൽ cars, (2) Per car cost കുറവ്, (3) കുറഞ്ഞ welders, (4) Workers-ന് boring job ഇല്ല, (5) Sparks/fumes-ൽ workers ഇല്ല, (6) Consistent welds, (7) Faster delivery, (8) Human-ന് possible ആകാത്ത precision, (9) Competitors ahead ആകില്ല, (10) Live data-ൽ managers optimize ചെയ്യും."
+  },
+  {
+    "module": 1,
+    "num": 5,
+    "title": "Manual Labour in Production Systems",
+    "ml_title": "Production Systems-ൽ Manual Labour-ന്റെ പ്രാധാന്യം",
+    "def_en": "Despite increasing automation, manual labor continues to have an important place in modern production systems. Humans remain essential for managing, supervising, maintaining, and supporting manufacturing operations in both factory operations and manufacturing support systems.",
+    "def_ml": "Automation വർദ്ധിക്കുന്നുണ്ടെങ്കിലും modern production systems-ൽ manual labor-ന് ഇപ്പോഴും പ്രധാന സ്ഥാനം ഉണ്ട്. Factory operations-ലും manufacturing support-ലും humans essential ആണ്.",
+    "keypoints": [
+      { "en": "<strong>Economic Factors:</strong> In regions with low wages (parts of Asia, Mexico), automation is hard to justify economically — manual labour is cheaper.", "ml": "Low wages ഉള്ള regions-ൽ (Asia, Mexico) automation economically justify ചെയ്യാൻ കഴിയില്ല — manual labour cheaper ആണ്." },
+      { "en": "<strong>Technologically Difficult Tasks:</strong> Tasks requiring high manual dexterity, hand-eye coordination, limited physical access, or frequent adjustments are hard/expensive to automate (e.g., final assembly in auto plants).", "ml": "High dexterity, hand-eye coordination, limited access, frequent adjustments ആവശ്യമുള്ള tasks automate ചെയ്യൽ difficult/expensive — ഉദാ: auto plant final assembly." },
+      { "en": "<strong>Short Product Life Cycles:</strong> Products that change quickly benefit from manual production — faster and cheaper setup than building automated tooling.", "ml": "Quickly change ആകുന്ന products-ന് manual production better — automated tooling build ചെയ്യുന്നതിനേക്കാൾ faster, cheaper setup." },
+      { "en": "<strong>Customized Products:</strong> One-of-a-kind or custom products need human adaptability and flexibility that machines cannot match.", "ml": "One-of-a-kind / custom products-ന് machines match ചെയ്യാൻ കഴിയാത്ത human adaptability ആവശ്യം." },
+      { "en": "<strong>Fluctuating Demand:</strong> Manual labor can scale up/down easily; automated systems have high fixed costs and limited flexibility for demand spikes.", "ml": "Manual labor demand-ന് അനുസരിച്ച് easily scale up/down ചെയ്യാം; automated systems-ന്റെ fixed costs high, demand spikes handle ചെയ്യൽ difficult." },
+      { "en": "<strong>Risk Reduction for New Products:</strong> Companies use manual labour initially to avoid heavy automation investment in case a new product fails in the market.", "ml": "New product market-ൽ fail ആകുമോ എന്ന risk ഉള്ളതിനാൽ initially manual labour ഉപയോഗിക്കുന്നു — automation-ൽ invest ചെയ്യൽ avoid ചെയ്യുന്നു." },
+      { "en": "<strong>Essential Human Roles Even in Automated Factories:</strong> Equipment maintenance, CNC/robot programming, engineering projects (tooling design, upgrades), and plant management always need humans.", "ml": "Fully automated factory-ലും equipment maintenance, CNC/robot programming, tooling design, plant management ഒക്കെ humans ചെയ്യണം." }
+    ],
+    "ex_en": "Apple uses automated machines for most iPhone assembly, but the final quality inspection and certain intricate connection steps are still done by skilled human workers — because their hand-eye coordination and judgment can't yet be fully automated economically.",
+    "ex_ml": "Apple iPhone assembly mostly automated ആണ്, but final quality inspection ഉം certain intricate connection steps ഉം still skilled human workers ചെയ്യുന്നു — കാരണം അവരുടെ hand-eye coordination ഉം judgment ഉം economically automate ചെയ്യൽ still possible ആയിട്ടില്ല."
+  },
+  {
+    "module": 1,
+    "num": 6,
+    "title": "Basic Elements of an Automated System",
+    "ml_title": "Automated System-ന്റെ Basic Elements",
+    "def_en": "Every automated system consists of three fundamental elements: (1) Power to accomplish the process, (2) A program of instructions to direct the process, and (3) A control system to actuate the instructions. Supporting elements include sensors, actuators, human interface devices, and communication networks.",
+    "def_ml": "ഓരോ automated system-ഉം മൂന്ന് fundamental elements ഉൾക്കൊള്ളുന്നു: (1) Process accomplish ചെയ്യാനുള്ള Power, (2) Process direct ചെയ്യാനുള്ള Program of Instructions, (3) Instructions actuate ചെയ്യാനുള്ള Control System. Supporting elements: sensors, actuators, human interface devices, communication networks.",
+    "keypoints": [
+      { "en": "<strong>1. Power:</strong> Electricity is the most common source — drives manufacturing process (cutting, heating), material handling (loading/unloading), and automation functions (controllers, actuators, data acquisition).", "ml": "Electricity most common source — manufacturing process (cutting, heating), material handling (loading/unloading), automation functions (controllers, actuators, data acquisition) ഒക്കെ drive ചെയ്യുന്നു." },
+      { "en": "<strong>2. Program of Instructions:</strong> Defines the sequence of actions and process parameter changes during each work cycle. Modern systems use digital computer-based programs stored electronically, replacing older hardware (cams, relays, timers). Can include decision-making for variations.", "ml": "Work cycle-ൽ ഓരോ action-ഉം process parameter change ഉം define ചെയ്യുന്നു. Modern systems digital programs electronically store ചെയ്യുന്നു — older hardware (cams, relays) replace ആയി. Variations handle ചെയ്യാൻ decision logic ഉൾപ്പെടുത്താം." },
+      { "en": "<strong>3. Control System:</strong> Executes the program and ensures the process runs correctly. Two types: Closed-loop (feedback) control — measures actual output, compares with setpoint, corrects deviations; more accurate. Open-loop control — no feedback, simpler and cheaper but less robust.", "ml": "Program execute ചെയ്ത് process correctly run ആകുന്നുണ്ടോ എന്ന് ensure ചെയ്യുന്നു. Closed-loop: actual output measure ചെയ്ത് setpoint-ഉമായി compare ചെയ്ത് deviation correct ചെയ്യുന്നു — accurate. Open-loop: feedback ഇല്ല, simpler, cheaper, but less robust." }
+    ],
+    "ex_en": "An automated CNC lathe: Power (electrical supply running the spindle and computer); Program (G-code defining all cutting moves); Control System (feedback encoders measuring actual position and correcting any deviation in real time — closed-loop).",
+    "ex_ml": "Automated CNC lathe: Power (spindle ഉം computer ഉം run ചെയ്യുന്ന electrical supply); Program (cutting moves define ചെയ്യുന്ന G-code); Control System (actual position measure ചെയ്ത് deviation correct ചെയ്യുന്ന feedback encoders — closed-loop)."
+  },
+  {
+    "module": 1,
+    "num": 7,
+    "title": "Advanced Automation Functions – Safety, Diagnostics & Error Recovery",
+    "ml_title": "Advanced Automation Functions – Safety, Diagnostics & Error Recovery",
+    "def_en": "Beyond regular work-cycle programs, modern automated systems perform three advanced functions that enhance safety, reliability, and productivity: (1) Safety Monitoring, (2) Maintenance and Repair Diagnostics, and (3) Error Detection and Recovery.",
+    "def_ml": "Regular work-cycle programs-ന് അപ്പുറം, modern automated systems-ൽ safety, reliability, productivity enhance ചെയ്യുന്ന മൂന്ന് advanced functions ഉണ്ട്: (1) Safety Monitoring, (2) Maintenance & Repair Diagnostics, (3) Error Detection & Recovery.",
+    "keypoints": [
+      { "en": "<strong>Safety Monitoring:</strong> Uses sensors to detect unsafe conditions and respond automatically (stop system, sound alarm, reduce speed, take corrective action). Sensors include: limit switches, photoelectric sensors, temperature sensors, pressure-sensitive floor mats, machine vision. Limitation: can only detect pre-anticipated hazards.", "ml": "Sensors ഉപയോഗിച്ച് unsafe conditions detect ചെയ്ത് automatically respond ചെയ്യുന്നു (system stop, alarm, speed reduce, corrective action). Limitation: anticipate ചെയ്ത hazards മാത്രം detect ചെയ്യാം." },
+      { "en": "<strong>Maintenance & Repair Diagnostics – 3 Modes:</strong> (a) Status Monitoring — continuously tracks variables, warns of future failures. (b) Failure Diagnostics — after a malfunction, analyzes data to find cause. (c) Repair Recommendation — suggests repair steps (often using AI-based expert systems).", "ml": "(a) Status Monitoring: variables continuously track ചെയ്ത് future failures warn ചെയ്യുന്നു. (b) Failure Diagnostics: malfunction-ന് ശേഷം cause find ചെയ്യാൻ data analyze ചെയ്യുന്നു. (c) Repair Recommendation: repair steps suggest ചെയ്യുന്നു (AI-based expert systems ഉപയോഗിക്കുന്നു)." },
+      { "en": "<strong>Error Detection & Recovery – Error Types:</strong> (1) Random Errors — natural variations in a stable process. (2) Systematic Errors — caused by assignable factors like tool wear. (3) Aberrations — from equipment failure or human mistakes (broken tool, wrong program).", "ml": "(1) Random Errors: stable process-ലെ natural variations. (2) Systematic Errors: tool wear പോലുള്ള assignable factors. (3) Aberrations: equipment failure / human mistakes (broken tool, wrong program)." },
+      { "en": "<strong>Error Recovery Strategies (4 types):</strong> (1) Adjust at end of current cycle — low urgency. (2) Adjust during current cycle — higher urgency. (3) Stop process for correction — halts, fixes, resumes automatically. (4) Stop and call for human help — when system cannot resolve the error.", "ml": "(1) Current cycle-ന്റെ end-ൽ adjust — low urgency. (2) Current cycle-ൽ adjust — higher urgency. (3) Process stop ചെയ്ത് fix ചെയ്ത് resume — automatic. (4) Stop ചെയ്ത് human help call ചെയ്യൽ — system resolve ചെയ്യാൻ കഴിയാത്തപ്പോൾ." }
+    ],
+    "ex_en": "A robotic welding cell: Safety monitoring detects if a worker enters the cell (pressure mat/vision) and stops the robot instantly. Diagnostics track servo motor temperatures — warns maintenance before motor burns out. Error recovery: if the robot misses a weld (detected by vision sensor), it automatically re-attempts the weld (adjust during cycle).",
+    "ex_ml": "Robotic welding cell: Safety monitoring — worker cell-ൽ enter ചെയ്താൽ (pressure mat/vision) robot instantly stop. Diagnostics — servo motor temperature track ചെയ്ത് burn out ആകുന്നതിന് മുൻപ് maintenance warn. Error recovery — robot weld miss ചെയ്താൽ (vision sensor detect) automatically re-attempt (adjust during cycle)."
+  },
+    {
+    "module": 1,
+    "num": 8,
+    "title": "Levels of Automation – The Five-Level Automation Pyramid",
+    "ml_title": "Automation-ന്റെ Levels – Five-Level Automation Pyramid",
+    "def_en": "The Five-Level Automation Pyramid explains how factories are organized from basic machine control to intelligent, connected smart factories. Each level builds on the previous one, increasing automation, data use, and decision-making capability.",
+    "def_ml": "Five-Level Automation Pyramid, basic machine control മുതൽ intelligent smart factory വരെ factories എങ്ങനെ organize ആകുന്നു എന്ന് explain ചെയ്യുന്നു. ഓരോ level-ഉം മുൻ level-ന്റെ മേൽ build ചെയ്ത് automation, data use, decision-making capability വർദ്ധിപ്പിക്കുന്നു.",
+    "keypoints": [
+      { "en": "<strong>Level 1 – Device Level (Foundation):</strong> Individual machines, sensors, actuators, motors, switches. Handles basic machine functions (on/off, speed control). Physical foundation for all higher levels.", "ml": "Individual machines, sensors, actuators, motors, switches. Basic machine functions (on/off, speed control) handle ചെയ്യുന്നു. Higher levels-ന്റെ physical foundation." },
+      { "en": "<strong>Level 2 – Supervisory Level:</strong> Uses PLCs and SCADA systems. Real-time monitoring, alarms, data visualization through HMIs. Supports basic operator decision-making. Tracks KPIs.", "ml": "PLCs ഉം SCADA ഉം ഉപയോഗിക്കുന്നു. HMI-കൾ വഴി real-time monitoring, alarms, data visualization. Operator decision-making support ചെയ്യുന്നു. KPIs track ചെയ്യുന്നു." },
+      { "en": "<strong>Level 3 – Manufacturing Operations Level:</strong> Integrates MES (Manufacturing Execution Systems) with ERP. Manages real-time production tracking, quality control, inventory, resource optimization. Bridges shop floor and business systems.", "ml": "MES-ഐ ERP-മായി integrate ചെയ്യുന്നു. Real-time production tracking, quality control, inventory, resource optimization manage ചെയ്യുന്നു. Shop floor ഉം business systems ഉം connect ചെയ്യുന്നു." },
+      { "en": "<strong>Level 4 – Enterprise Level:</strong> Uses ERP systems. Integrates business functions — Finance, Supply Chain, HR, CRM. Synchronizes data across the organization. Provides real-time visibility for strategic decisions.", "ml": "ERP systems ഉപയോഗിക്കുന്നു. Finance, Supply Chain, HR, CRM ഒക്കെ integrate ചെയ്യുന്നു. Organization-ൽ data synchronize ചെയ്യുന്നു. Strategic decisions-ന് real-time visibility." },
+      { "en": "<strong>Level 5 – IoT & AI (Smart Factory Level):</strong> Most advanced stage. IoT, AI, Machine Learning, Big Data analytics. Interconnects all machines and systems. Enables predictive maintenance, autonomous decision-making, self-optimizing production.", "ml": "Most advanced stage. IoT, AI, ML, Big Data ഉപയോഗിക്കുന്നു. All machines & systems interconnect ചെയ്യുന്നു. Predictive maintenance, autonomous decision-making, self-optimizing production enable ചെയ്യുന്നു." }
+    ],
+    "ex_en": "A modern steel plant: Level 1 — individual temperature sensors and motor drives. Level 2 — SCADA monitors all furnaces from a control room. Level 3 — MES tracks which steel coil is at which station. Level 4 — ERP connects production data to customer orders and finance. Level 5 — AI predicts furnace failures and auto-schedules maintenance.",
+    "ex_ml": "Modern steel plant: Level 1 — individual temperature sensors, motor drives. Level 2 — SCADA control room-ൽ നിന്ന് all furnaces monitor ചെയ്യുന്നു. Level 3 — MES ഓരോ steel coil ഏത് station-ൽ ആണെന്ന് track ചെയ്യുന്നു. Level 4 — ERP production data-ഐ customer orders ഉം finance ഉമായി connect ചെയ്യുന്നു. Level 5 — AI furnace failures predict ചെയ്ത് auto maintenance schedule ചെയ്യുന്നു."
+  },
+  {
+    "module": 2,
+    "num": 9,
+    "title": "Process Industries vs Discrete Manufacturing Industries",
+    "ml_title": "Process Industries vs Discrete Manufacturing Industries",
+    "def_en": "Manufacturing is broadly divided into two types based on how products are made. Process Manufacturing produces goods using formulas/recipes, usually in bulk (liquids, chemicals, food). Discrete Manufacturing involves producing individual, countable products assembled from components (cars, phones, furniture).",
+    "def_ml": "Manufacturing products എങ്ങനെ make ചെയ്യുന്നു എന്നതിനെ based ആയി രണ്ടായി divide ചെയ്യുന്നു. Process Manufacturing: formulas/recipes ഉപയോഗിച്ച് bulk-ൽ produce ചെയ്യുന്നു (liquids, chemicals, food). Discrete Manufacturing: individual, countable products components assembly ചെയ്ത് produce ചെയ്യുന്നു (cars, phones, furniture).",
+    "keypoints": [
+      { "en": "<strong>Process Manufacturing characteristics:</strong> Formula/recipe-based, continuous production, bulk quantities, stringent regulatory compliance (pharma, food), advanced process control systems. Examples: chemicals, food & beverages, pharmaceuticals, oil & gas.", "ml": "Formula/recipe-based, continuous production, bulk quantities, stringent regulatory compliance (pharma, food), advanced process control. ഉദാ: chemicals, food & beverages, pharmaceuticals, oil & gas." },
+      { "en": "<strong>Discrete Manufacturing characteristics:</strong> Bill of Materials (BOM) driven, assembly line production, product traceability, high customization, quality control at each assembly stage. Examples: automobiles, aerospace, electronics, consumer goods.", "ml": "BOM driven, assembly line production, product traceability, high customization, quality control at each stage. ഉദാ: automobiles, aerospace, electronics, consumer goods." },
+      { "en": "<strong>Key Difference – Production Methodology:</strong> Discrete = assembling distinct countable units. Process = using formulas to make goods that can't be separated into individual units, often continuous.", "ml": "Key difference: Discrete = countable units assemble ചെയ്യുന്നു. Process = formula ഉപയോഗിച്ച് individual units-ആക്കാൻ കഴിയാത്ത goods make ചെയ്യുന്നു, mostly continuous." },
+      { "en": "<strong>Flexibility:</strong> Discrete is highly flexible (lines can be adjusted for design changes). Process is less flexible (setups are product-specific, changes are complex).", "ml": "Discrete: highly flexible — design changes easily accommodate ചെയ്യാം. Process: less flexible — setup product-specific, changes complex." }
+    ],
+    "ex_en": "A Pepsi bottling plant = Process Manufacturing (formula-based, bulk liquid). A Maruti car assembly plant = Discrete Manufacturing (counting individual cars, BOM with thousands of parts assembled step by step).",
+    "ex_ml": "Pepsi bottling plant = Process Manufacturing (formula-based, bulk liquid). Maruti car assembly plant = Discrete Manufacturing (individual cars count ചെയ്യുന്നു, thousands of parts BOM-ൽ step-by-step assemble ചെയ്യുന്നു)."
+  },
+  {
+    "module": 2,
+    "num": 10,
+    "title": "Continuous Control System",
+    "ml_title": "Continuous Control System",
+    "def_en": "A continuous control system processes information continuously over time, dynamically monitoring inputs and making real-time adjustments to maintain performance. Unlike discrete systems that use sampled data points, continuous systems operate on a constant flow of analog data.",
+    "def_ml": "Continuous control system, time-ൽ continuously information process ചെയ്ത്, inputs dynamically monitor ചെയ്ത്, real-time adjustments ചെയ്ത് performance maintain ചെയ്യുന്നു. Discrete systems-ന്റേതുപോലെ sampled data points ഉപയോഗിക്കുന്നില്ല — constant flow of analog data-ൽ operate ചെയ്യുന്നു.",
+    "keypoints": [
+      { "en": "<strong>Basic Components:</strong> Controller (brain — determines control actions based on error signal), Sensor (continuously monitors output, provides real-time data), Actuator (implements control actions), Feedback Loop (relays output info to controller for constant comparison with setpoint).", "ml": "Controller (error signal based-ആയി control actions determine), Sensor (output continuously monitor, real-time data), Actuator (control actions implement), Feedback Loop (output info controller-ലേക്ക് relay ചെയ്ത് setpoint-ഉമായി compare)." },
+      { "en": "<strong>Regulatory Control:</strong> Most common type — maintains a process variable at a fixed setpoint despite external disturbances. Feedback-based (PID controller). Simple and reliable. Acts AFTER a disturbance occurs.", "ml": "Most common type — external disturbances ഉണ്ടായാലും process variable fixed setpoint-ൽ maintain ചെയ്യുന്നു. Feedback-based (PID controller). Simple, reliable. Disturbance occur ചെയ്ത ശേഷം act ചെയ്യുന്നു." },
+      { "en": "<strong>Feedback (Closed-Loop) Control:</strong> Continuously measures output → compares with setpoint → calculates error (Error = Setpoint − Output) → controller adjusts input → loop continues until error = 0. High accuracy, handles unknown disturbances.", "ml": "Output continuously measure → setpoint-ഉമായി compare → error calculate (Error = Setpoint − Output) → controller input adjust → error = 0 ആകുംവരെ loop continue. High accuracy, unknown disturbances handle ചെയ്യുന്നു." },
+      { "en": "<strong>Feedforward Control:</strong> Preventive strategy — measures the DISTURBANCE (not output) and applies corrective action BEFORE output is affected. Faster response but requires accurate disturbance measurement and system model.", "ml": "Preventive strategy — output-ഐ അല്ല, DISTURBANCE measure ചെയ്ത് output affect ആകുന്നതിന് മുൻപ് corrective action apply ചെയ്യുന്നു. Faster response, but accurate disturbance measurement ആവശ്യം." },
+      { "en": "<strong>Cascade Control:</strong> Two controllers — Primary (Master) monitors main variable, its output becomes setpoint for Secondary (Slave). Secondary reacts faster to correct disturbances early, preventing them from reaching the main process.", "ml": "Two controllers — Primary (Master) main variable monitor ചെയ്യുന്നു, its output Secondary (Slave)-ന്റെ setpoint ആകുന്നു. Secondary faster react ചെയ്ത് early disturbances correct ചെയ്ത് main process-ൽ reach ആകുന്നത് prevent ചെയ്യുന്നു." },
+      { "en": "<strong>Adaptive Control:</strong> Self-tuning — automatically adjusts controller parameters as the process changes (aging, wear, load variations). Maintains optimal performance without manual retuning. Used in CNC, aircraft control.", "ml": "Self-tuning — process change ആകുമ്പോൾ (aging, wear, load variation) controller parameters automatically adjust ചെയ്യുന്നു. Manual retuning ഇല്ലാതെ optimal performance maintain. CNC, aircraft control-ൽ use." }
+    ],
+    "ex_en": "A shower temperature control: You feel the water (sensor), compare it with your desired temperature (setpoint), turn the knob (actuator) to correct it. That's feedback control. If you also pre-adjust based on knowing cold water is coming (anticipate), that's feedforward.",
+    "ex_ml": "Shower temperature control: water feel ചെയ്യുന്നു (sensor), desired temperature-ഉമായി compare ചെയ്യുന്നു (setpoint), knob turn ചെയ്ത് correct ചെയ്യുന്നു (actuator). That's feedback control. Cold water വരുന്നു എന്ന് know ചെയ്ത് pre-adjust ചെയ്യുന്നുണ്ടെങ്കിൽ = feedforward."
+  },
+  {
+    "module": 2,
+    "num": 11,
+    "title": "Discrete Control System & PLC",
+    "ml_title": "Discrete Control System & PLC",
+    "def_en": "A discrete control system is one in which signals are sampled and processed at discrete intervals of time (not continuously). Control actions are updated only at specific instants using digital logic. PLCs (Programmable Logic Controllers) are the primary hardware used to implement discrete control.",
+    "def_ml": "Discrete control system-ൽ signals continuous ആയി process ചെയ്യുന്നില്ല — specific time intervals-ൽ sample ചെയ്ത് process ചെയ്യുന്നു. Control actions digital logic ഉപയോഗിച്ച് specific instants-ൽ മാത്രം update ചെയ്യുന്നു. PLC (Programmable Logic Controller) ആണ് primary hardware.",
+    "keypoints": [
+      { "en": "<strong>Key Characteristics:</strong> Time is discrete (not continuous), signals are digital sequences, control decisions at fixed sampling intervals, implemented using digital controllers (microcontrollers, PLCs).", "ml": "Time discrete (continuous ഇല്ല), signals digital sequences, control decisions fixed sampling intervals-ൽ, digital controllers (microcontrollers, PLCs) ഉപയോഗിക്കുന്നു." },
+      { "en": "<strong>Logic Control (Combinational):</strong> Output depends only on CURRENT inputs — no memory of past states. Built using AND, OR, NOT logic. Used for safety interlocks (machine starts only if Start Button pressed AND Safety Guard closed).", "ml": "Output CURRENT inputs-ൽ മാത്രം depend — past states memory ഇല്ല. AND, OR, NOT logic ഉപയോഗിക്കുന്നു. Safety interlocks-ന് use (Start Button pressed AND Safety Guard closed-ആണെങ്കിൽ മാത്രം machine start)." },
+      { "en": "<strong>Sequence Control:</strong> Process must follow a specific step-by-step path. Transition to next step triggered by events (sensor detects part arrival) or time (wash for 10 minutes). Requires memory to track current step.", "ml": "Process specific step-by-step path follow ചെയ്യണം. Next step transition events (sensor detects part) അല്ലെങ്കിൽ time (10 minutes) trigger ചെയ്യുന്നു. Current step track ചെയ്യാൻ memory ആവശ്യം." },
+      { "en": "<strong>PLC Components:</strong> CPU (brain — reads inputs, executes program, updates outputs), Input Modules (receives signals from sensors/switches), Output Modules (sends signals to actuators), Memory (stores ladder logic program and I/O status), Power Supply, Programming Device.", "ml": "CPU (inputs read, program execute, outputs update), Input Modules (sensors/switches signals receive), Output Modules (actuators signals send), Memory (ladder logic program, I/O status store), Power Supply, Programming Device." },
+      { "en": "<strong>PLC Scan Cycle:</strong> Continuously repeats — (1) Read all inputs → (2) Execute control logic → (3) Update all outputs. Cycle typically completes in milliseconds.", "ml": "Continuously repeat: (1) All inputs read → (2) Control logic execute → (3) All outputs update. Cycle milliseconds-ൽ complete." }
+    ],
+    "ex_en": "A washing machine's controller is classic discrete/sequential control: Fill water (step 1) → Wait until water level reached (event) → Agitate for 10 min (time-driven) → Drain → Spin. Each step waits for the previous one. A PLC in a factory does the same for conveyor belts, pneumatic cylinders, and indicator lights.",
+    "ex_ml": "Washing machine controller classic discrete/sequential: Water fill (step 1) → water level reached wait (event) → 10 min agitate (time-driven) → Drain → Spin. ഓരോ step-ഉം previous one complete ആകണം. Factory-ൽ PLC conveyor belts, pneumatic cylinders, indicator lights-ന് ഇതുപോലെ ചെയ്യുന്നു."
+  },
+  {
+    "module": 2,
+    "num": 12,
+    "title": "Computer Process Control – Forms (Monitoring, DDC, CNC, PLC, SCADA, DCS)",
+    "ml_title": "Computer Process Control – Forms (Monitoring, DDC, CNC, PLC, SCADA, DCS)",
+    "def_en": "Computer Process Control (CPC) refers to using digital computers to monitor, control, and optimize industrial processes. It exists in six main forms, each with increasing levels of control sophistication.",
+    "def_ml": "Digital computers ഉപയോഗിച്ച് industrial processes monitor, control, optimize ചെയ്യുന്നതിനെ Computer Process Control (CPC) എന്ന് വിളിക്കുന്നു. Increasing sophistication-ൽ six main forms ഉണ്ട്.",
+    "keypoints": [
+      { "en": "<strong>1. Computer Process Monitoring:</strong> Computer only observes, records, and displays process variables — NO direct control. Sensors → ADC → Computer displays/logs data → Alarms if limits exceeded → Human takes corrective action manually. Simple, low cost, human-in-the-loop.", "ml": "Computer process variables observe, record, display മാത്രം — direct control ഇല്ല. Sensors → ADC → Computer display/log → Limits exceed ചെയ്താൽ alarm → Human manually corrective action. Simple, low cost, human-in-the-loop." },
+      { "en": "<strong>2. Direct Digital Control (DDC):</strong> Computer directly replaces analog controllers and controls process in real time. Sensors → ADC → Computer calculates control (PID) → DAC → Actuators. One computer can control multiple loops simultaneously. High accuracy.", "ml": "Computer analog controllers replace ചെയ്ത് real time-ൽ directly process control ചെയ്യുന്നു. Sensors → ADC → Computer PID calculate → DAC → Actuators. ഒരൊറ്റ computer multiple loops control ചെയ്യുന്നു. High accuracy." },
+      { "en": "<strong>3. CNC & Robotics:</strong> Computer controls motion, position, and sequence of operations. CNC: G-code program → controller interprets position/speed → motors → feedback ensures accuracy. Robotics: sensors → controller → actuators → end effectors perform welding, painting, etc.", "ml": "Motion, position, sequence of operations computer control ചെയ്യുന്നു. CNC: G-code → position/speed interpret → motors → feedback. Robotics: sensors → controller → actuators → end effectors (welding, painting)." },
+      { "en": "<strong>4. PLCs:</strong> Industrial-grade computers for discrete/sequential control. Scan cycle: read inputs → execute ladder logic → update outputs. Rugged, reliable, easy to maintain, deterministic real-time.", "ml": "Discrete/sequential control-ന് industrial-grade computers. Scan cycle: inputs read → ladder logic execute → outputs update. Rugged, reliable, easy maintain, deterministic real-time." },
+      { "en": "<strong>5. SCADA:</strong> Supervisory level — monitors and coordinates LARGE-SCALE, geographically distributed processes. Field PLCs/RTUs → communicate to central SCADA computer → HMI displays → operators send supervisory commands. Used for power grids, water systems, pipelines.", "ml": "Large-scale, geographically distributed processes supervise ചെയ്യുന്നു. Field PLCs/RTUs → central SCADA computer → HMI displays → operators supervisory commands send. Power grids, water systems, pipelines-ൽ use." },
+      { "en": "<strong>6. DCS (Distributed Control System):</strong> Most advanced — control intelligence distributed across many local controllers. Each process unit has its own controller. Controllers communicate over high-speed network. Redundancy ensures no single point of failure. Used in chemical plants, oil refineries.", "ml": "Most advanced — control intelligence many local controllers-ൽ distribute ചെയ്യുന്നു. ഓരോ process unit-ഉം own controller. High-speed network-ൽ communicate. Redundancy — single point of failure ഇല്ല. Chemical plants, oil refineries-ൽ use." }
+    ],
+    "ex_en": "An oil refinery uses ALL 6: Monitoring (watching temperatures), DDC (controlling reactor pressures automatically), CNC/Robotics (pipeline inspection robots), PLCs (valve open/close sequences), SCADA (remote monitoring of pipeline across 500km), DCS (distributing control across 20 different refining units).",
+    "ex_ml": "Oil refinery 6-ഉം ഉപയോഗിക്കുന്നു: Monitoring (temperatures watch), DDC (reactor pressures automatically control), Robotics (pipeline inspection), PLCs (valve sequences), SCADA (500km pipeline remote monitoring), DCS (20 different refining units-ൽ control distribute)."
+  },
+    {
+    "module": 2,
+    "num": 13,
+    "title": "Hardware for Automation & Process Control – Sensors, Actuators, ADC, DAC, Discrete I/O",
+    "ml_title": "Hardware for Automation – Sensors, Actuators, ADC, DAC, Discrete I/O",
+    "def_en": "The complete automation control loop requires specific hardware components to bridge the physical world (analog signals) with digital controllers. Key components are: Sensors, Actuators, ADC (Analog-to-Digital Converter), DAC (Digital-to-Analog Converter), and Discrete I/O systems.",
+    "def_ml": "Complete automation control loop-ൽ physical world (analog signals) ഉം digital controllers ഉം bridge ചെയ്യാൻ specific hardware ആവശ്യം. Key components: Sensors, Actuators, ADC, DAC, Discrete I/O.",
+    "keypoints": [
+      { "en": "<strong>Sensors (Input Devices):</strong> Detect physical parameters (temperature, pressure, speed, position, proximity) and convert them to electrical signals. Analog sensors produce continuous signals; digital sensors produce ON/OFF states.", "ml": "Physical parameters (temperature, pressure, speed, position, proximity) detect ചെയ്ത് electrical signals-ആക്കുന്നു. Analog sensors: continuous signals. Digital sensors: ON/OFF states." },
+      { "en": "<strong>Actuators (Output Devices):</strong> Receive control signals and convert them to physical motion/force. Types: Solenoids (fast ON/OFF valve control), Electric Motors (DC speed control, stepper for positioning, servo for closed-loop), Pneumatic/Hydraulic (heavy loads, high force).", "ml": "Control signals receive ചെയ്ത് physical motion/force-ആക്കുന്നു. Types: Solenoids (fast ON/OFF valve), Electric Motors (DC speed, stepper positioning, servo closed-loop), Pneumatic/Hydraulic (heavy loads)." },
+      { "en": "<strong>ADC (Analog-to-Digital Converter):</strong> Converts continuous analog sensor signals into digital numbers a processor can read. Key parameters: resolution (precision) and sampling rate.", "ml": "Continuous analog sensor signals digital numbers-ആക്കി processor-ന് read ചെയ്യാൻ convert ചെയ്യുന്നു. Key parameters: resolution (precision), sampling rate." },
+      { "en": "<strong>DAC (Digital-to-Analog Converter):</strong> Performs the reverse — converts digital data from the controller into analog voltage/current to drive actuators (motor drives, valve positioning).", "ml": "Reverse ചെയ്യുന്നു — controller-ൽ നിന്നുള്ള digital data analog voltage/current-ആക്കി actuators drive ചെയ്യുന്നു (motor drives, valve positioning)." },
+      { "en": "<strong>Discrete I/O:</strong> Binary (ON/OFF) signals. Discrete Inputs: push buttons, limit switches, emergency stops. Discrete Outputs: indicator lamps, relay coils, alarms. Provide electrical isolation and signal conditioning.", "ml": "Binary (ON/OFF) signals. Discrete Inputs: push buttons, limit switches, emergency stops. Discrete Outputs: indicator lamps, relay coils, alarms. Electrical isolation ഉം signal conditioning ഉം provide ചെയ്യുന്നു." }
+    ],
+    "ex_en": "Complete loop: A thermocouple sensor measures furnace temperature (analog) → ADC converts it to a digital number → PLC compares it with setpoint → PLC decides to increase heat → DAC converts digital output to analog signal → solenoid valve opens more gas flow → furnace heats up → loop repeats.",
+    "ex_ml": "Complete loop: Thermocouple furnace temperature measure (analog) → ADC digital number-ആക്കുന്നു → PLC setpoint-ഉമായി compare → heat increase decide → DAC digital output analog signal-ആക്കുന്നു → solenoid valve more gas flow open → furnace heat up → loop repeat."
+  },
+  {
+    "module": 3,
+    "num": 14,
+    "title": "Robot Anatomy – Links, Joints, Degrees of Freedom",
+    "ml_title": "Robot Anatomy – Links, Joints, Degrees of Freedom",
+    "def_en": "A robot's physical structure is a kinematic chain — a series of rigid bodies (links) connected by joints. The number of independent movements a robot can make is defined by its Degrees of Freedom (DoF). Understanding robot anatomy is fundamental to understanding all other robotics topics.",
+    "def_ml": "Robot-ന്റെ physical structure ഒരു kinematic chain ആണ് — rigid bodies (links) joints-കൊണ്ട് connect ചെയ്തിരിക്കുന്ന series. Robot-ന് ചെയ്യാൻ കഴിയുന്ന independent movements-ന്റെ count = Degrees of Freedom (DoF). Robotics-ന്റെ other topics മനസ്സിലാക്കണമെങ്കിൽ robot anatomy fundamental ആണ്.",
+    "keypoints": [
+      { "en": "<strong>Links:</strong> Rigid members connecting the joints. Provide reach and structural stiffness. Base Link (Link_0) is the stationary foundation. End-Effector (last link) is the robot's 'hand' — gripper or tool.", "ml": "Joints-ഐ connect ചെയ്യുന്ന rigid members. Reach ഉം structural stiffness ഉം provide ചെയ്യുന്നു. Base Link (Link_0): stationary foundation. End-Effector (last link): robot-ന്റെ 'hand' — gripper or tool." },
+      { "en": "<strong>Joint Types:</strong> Revolute (R) — rotational/hinge motion. Prismatic (P) — linear/sliding motion like a piston. Spherical (S) — ball-and-socket (rare in industrial robots due to control complexity).", "ml": "Revolute (R): rotational/hinge motion. Prismatic (P): linear/sliding motion (piston പോലെ). Spherical (S): ball-and-socket (control complexity ഉള്ളതിനാൽ industrial robots-ൽ rare)." },
+      { "en": "<strong>Work Envelope:</strong> The volume of space a robot can reach, determined by the arrangement of joints. Different configurations give different envelope shapes.", "ml": "Robot reach ചെയ്യാൻ കഴിയുന്ന space-ന്റെ volume. Joint arrangement-ൽ based ആണ്. Different configurations = different envelope shapes." },
+      { "en": "<strong>Degrees of Freedom (DoF):</strong> Number of independent movements. Each joint typically adds 1 DoF. A standard industrial robot has 6 DoF (for full positioning and orientation in 3D space).", "ml": "Independent movements-ന്റെ number. ഓരോ joint-ഉം typically 1 DoF add ചെയ്യുന്നു. Standard industrial robot = 6 DoF (3D space-ൽ full positioning ഉം orientation ഉം)." }
+    ],
+    "ex_en": "Your arm is a kinematic chain: shoulder (spherical joint), elbow (revolute joint), wrist (revolute). Each joint adds DoF — together they allow you to reach anywhere around you. A robot arm works the same way, but uses motors instead of muscles.",
+    "ex_ml": "നിങ്ങളുടെ arm ഒരു kinematic chain ആണ്: shoulder (spherical joint), elbow (revolute joint), wrist (revolute). ഓരോ joint-ഉം DoF add — together around you everywhere reach ചെയ്യാം. Robot arm ഇതുപോലെ — muscles-ന്റെ place-ൽ motors."
+  },
+  {
+    "module": 3,
+    "num": 15,
+    "title": "Robot Configurations – Cartesian, Cylindrical, SCARA, Articulated",
+    "ml_title": "Robot Configurations – Cartesian, Cylindrical, SCARA, Articulated",
+    "def_en": "The arrangement of P (Prismatic) and R (Revolute) joints determines the robot's configuration and work envelope shape. The four main industrial robot configurations are Cartesian (PPP), Cylindrical (RPP), SCARA (RRP), and Articulated (RRR).",
+    "def_ml": "P (Prismatic) ഉം R (Revolute) ഉം joints-ന്റെ arrangement robot-ന്റെ configuration ഉം work envelope shape ഉം determine ചെയ്യുന്നു. Four main industrial robot configurations: Cartesian (PPP), Cylindrical (RPP), SCARA (RRP), Articulated (RRR).",
+    "keypoints": [
+      { "en": "<strong>Cartesian (PPP) — 3 Prismatic joints:</strong> Three linear axes at right angles (X, Y, Z). Work envelope = rectangular box. Pros: high precision, easy to program. Cons: large footprint. Used for: CNC machines, 3D printing.", "ml": "3 linear axes right angles-ൽ (X, Y, Z). Work envelope = rectangular box. Pros: high precision, easy programming. Cons: large footprint. Use: CNC machines, 3D printing." },
+      { "en": "<strong>Cylindrical (RPP) — 1 Revolute + 2 Prismatic:</strong> One rotary base, two linear axes. Work envelope = cylinder. Good for circular work areas or reaching into deep cavities. Used for: die casting, machine loading.", "ml": "One rotary base, two linear axes. Work envelope = cylinder. Circular work areas / deep cavities-ന് good. Use: die casting, machine loading." },
+      { "en": "<strong>SCARA (RRP) — 2 Revolute + 1 Prismatic:</strong> Selective Compliance Assembly Robot Arm. Two parallel revolute joints (horizontal) + one linear joint (vertical). Work envelope = kidney-shaped. Extremely fast and rigid vertically. Ideal for pick and place, PCB assembly.", "ml": "Two parallel revolute joints (horizontal) + one linear joint (vertical). Work envelope = kidney-shaped. Vertically extremely fast, rigid. Pick and place, PCB assembly-ന് ideal." },
+      { "en": "<strong>Articulated/Anthropomorphic (RRR) — 3+ Revolute joints:</strong> Waist, Shoulder, Elbow joints — all revolute. Work envelope = irregular spherical shape. Maximum flexibility — can reach over or under obstacles. Most common in industry. Used for: automotive welding, painting, material handling.", "ml": "Waist, Shoulder, Elbow — all revolute joints. Work envelope = irregular spherical. Maximum flexibility — obstacles over/under reach ചെയ്യാം. Industry-ൽ most common. Use: automotive welding, painting, material handling." }
+    ],
+    "ex_en": "Summary table: Cartesian (P-P-P, Box, CNC/3D print), Cylindrical (R-P-P, Cylinder, Die casting), SCARA (R-R-P, Kidney, PCB assembly), Articulated (R-R-R, Spherical, Automotive welding). Remember the joint types as the key differentiator!",
+    "ex_ml": "Summary: Cartesian (P-P-P, Box, CNC), Cylindrical (R-P-P, Cylinder, Die casting), SCARA (R-R-P, Kidney, PCB), Articulated (R-R-R, Spherical, Automotive welding). Joint types key differentiator ആണ് — remember ചെയ്യൂ!"
+  },
+  {
+    "module": 3,
+    "num": 16,
+    "title": "Robot Drive Systems – Electrical, Hydraulic, Pneumatic",
+    "ml_title": "Robot Drive Systems – Electrical, Hydraulic, Pneumatic",
+    "def_en": "Drive systems (actuators) convert energy into physical motion in robot joints. Three main types: Electrical, Hydraulic, and Pneumatic. Each has distinct characteristics making them suitable for different applications.",
+    "def_ml": "Drive systems (actuators) energy-ഐ robot joints-ൽ physical motion-ആക്കുന്നു. മൂന്ന് main types: Electrical, Hydraulic, Pneumatic. ഓരോന്നിനും distinct characteristics ഉണ്ട്.",
+    "keypoints": [
+      { "en": "<strong>Electrical Systems:</strong> DC Servo Motors — high torque, precise control using feedback, most common in modern robots. Stepper Motors — move in discrete increments, good for low-cost precision (3D printers) but can lose steps under heavy load. Brushless DC (BLDC) — high efficiency and long life.", "ml": "DC Servo Motors: high torque, precise feedback control, modern robots-ൽ most common. Stepper Motors: discrete increments, low-cost precision (3D printers), but heavy load-ൽ steps lose ചെയ്യാം. BLDC: high efficiency, long life." },
+      { "en": "<strong>Hydraulic Systems:</strong> Uses incompressible oil at high pressure. Pros: massive force/power, self-lubricating. Cons: prone to leaks, noisy, requires bulky pumps/reservoirs. Used for heavy industrial robots.", "ml": "High pressure incompressible oil ഉപയോഗിക്കുന്നു. Pros: massive force, self-lubricating. Cons: leaks, noisy, bulky pumps. Heavy industrial robots-ന് use." },
+      { "en": "<strong>Pneumatic Systems:</strong> Uses compressed air. Pros: cheap, fast, 'soft/compliant' for handling delicate objects. Cons: hard to control precisely at intermediate positions — usually just ON/OFF end-to-end motion.", "ml": "Compressed air ഉപയോഗിക്കുന്നു. Pros: cheap, fast, delicate objects handle ചെയ്യാൻ 'soft/compliant'. Cons: intermediate positions precisely control ചെയ്യൽ difficult — mostly ON/OFF end-to-end motion." }
+    ],
+    "ex_en": "Comparison: A surgical robot uses electric servo motors (precision critical). A large press machine uses hydraulic actuators (force critical). A simple gripper that opens/closes uses pneumatics (speed and cost critical, no mid-position needed).",
+    "ex_ml": "Comparison: Surgical robot — electric servo motors (precision critical). Large press machine — hydraulic actuators (force critical). Simple gripper open/close — pneumatics (speed, cost critical, mid-position ആവശ്യമില്ല)."
+  },
+  {
+    "module": 3,
+    "num": 17,
+    "title": "Sensors in Robotics – Internal (Proprioceptive) & External (Exteroceptive)",
+    "ml_title": "Sensors in Robotics – Internal & External",
+    "def_en": "Sensors bridge the gap between the robot's program and the physical world. They are classified into Internal Sensors (monitor the robot's own state — proprioceptive) and External Sensors (allow the robot to interact with its environment — exteroceptive).",
+    "def_ml": "Sensors, robot-ന്റെ program ഉം physical world ഉം തമ്മിൽ bridge ചെയ്യുന്നു. Internal Sensors (robot-ന്റെ own state monitor — proprioceptive) ഉം External Sensors (environment interact ചെയ്യാൻ — exteroceptive) ഉം ആണ് classification.",
+    "keypoints": [
+      { "en": "<strong>Internal Sensors (Proprioceptive):</strong> Monitor the robot's own joints and motors. Encoders — optical disks counting pulses to determine exact joint angle. Tachometers — measure angular velocity (motor speed). Current Sensors — monitor motor current to estimate applied torque.", "ml": "Robot-ന്റെ own joints ഉം motors ഉം monitor ചെയ്യുന്നു. Encoders: optical disks pulses count ചെയ്ത് exact joint angle determine. Tachometers: angular velocity (motor speed) measure. Current Sensors: torque estimate ചെയ്യാൻ motor current monitor." },
+      { "en": "<strong>External Sensors (Exteroceptive):</strong> Allow robot to perceive its environment. Tactile/Force-Torque Sensors — at wrist/fingertips to feel touch or resistance during assembly. Proximity Sensors — detect objects without touching (inductive, capacitive, ultrasonic). Machine Vision — cameras + AI for part identification, navigation, quality inspection. LiDAR — laser scanning for mobile robots (AMRs) to map and avoid obstacles.", "ml": "Robot-ന്റെ environment perceive ചെയ്യാൻ allow. Tactile/Force-Torque: wrist/fingertips-ൽ touch / assembly resistance feel. Proximity: touching ഇല്ലാതെ objects detect. Machine Vision: cameras + AI, part identification, navigation, quality inspection. LiDAR: mobile robots-ന്റെ mapping, obstacle avoidance." }
+    ],
+    "ex_en": "A robot picking parts from a conveyor: Encoders tell the robot exactly where its arm is (internal). A vision camera identifies which part to pick and where it is (external). A force sensor detects if the gripper has actually grasped the part successfully (external).",
+    "ex_ml": "Conveyor-ൽ നിന്ന് parts pick ചെയ്യുന്ന robot: Encoders arm exactly where ആണ് എന്ന് tell ചെയ്യുന്നു (internal). Vision camera ഏത് part pick ചെയ്യണം, where ആണ് എന്ന് identify ചെയ്യുന്നു (external). Force sensor gripper part grasp ചെയ്തോ എന്ന് detect ചെയ്യുന്നു (external)."
+  },
+  {
+    "module": 3,
+    "num": 18,
+    "title": "Robot Control Systems – Limited Sequence, Point-to-Point, Continuous Path, Intelligent",
+    "ml_title": "Robot Control Systems – Limited Sequence, PTP, Continuous Path, Intelligent",
+    "def_en": "Robot control systems define how a robot moves and makes decisions. Four levels exist, from simple fixed-motion systems to intelligent AI-driven robots. Each level offers more capability and flexibility.",
+    "def_ml": "Robot control systems, robot എങ്ങനെ move ചെയ്യുന്നു, decisions ചെയ്യുന്നു എന്ന് define ചെയ്യുന്നു. Simple fixed-motion മുതൽ intelligent AI-driven robots വരെ four levels ഉണ്ട്.",
+    "keypoints": [
+      { "en": "<strong>1. Limited Sequence Control:</strong> 'Elementary' level, non-servo. Robot moves through a fixed series of steps using mechanical stops or limit switches. Usually pneumatic actuators. Low cost, easy to maintain, high speed but very low flexibility. Application: simple pick-and-place (fixed Point A to Point B).", "ml": "'Elementary' level, non-servo. Mechanical stops / limit switches ഉപയോഗിച്ച് fixed steps-ൽ move. Usually pneumatic. Low cost, easy maintain, high speed, very low flexibility. Application: simple pick-and-place (fixed Point A to B)." },
+      { "en": "<strong>2. Point-to-Point (PTP) Control:</strong> Stores specific target coordinates in memory (playback). Concerned only with REACHING the final position, not the path taken. Uses optical encoders for servo-driven feedback. Path between points can be curved/unpredictable. Applications: spot welding, hole drilling, component insertion.", "ml": "Specific target coordinates memory-ൽ store (playback). Final position REACH ചെയ്യൽ മാത്രം concern — path unpredictable ആകാം. Optical encoders servo feedback-ന്. Applications: spot welding, hole drilling, component insertion." },
+      { "en": "<strong>3. Continuous Path (CP) Control:</strong> Robot follows a precise geometric trajectory throughout movement. Stores hundreds of points per second and uses interpolation (linear/circular) to ensure smooth path. Taught by 'walk-through' method (human physically moves robot arm, controller records). Applications: arc welding, spray painting, gluing/sealing.", "ml": "Movement throughout precise geometric trajectory follow. Hundreds of points per second store, interpolation (linear/circular) smooth path ensure. 'Walk-through' method-ൽ teach (human robot arm move, controller record). Applications: arc welding, spray painting, gluing." },
+      { "en": "<strong>4. Intelligent Control:</strong> Sense-Plan-Act cycle. Uses Machine Vision, LiDAR, Tactile sensors for real-time decision making. Cobots slow down if human enters workspace. Can learn using Machine Learning. Applications: AMRs in warehouses, surgical robots, collaborative assembly.", "ml": "Sense-Plan-Act cycle. Machine Vision, LiDAR, Tactile sensors-ൽ based real-time decisions. Cobot — human workspace-ൽ enter ചെയ്താൽ slow down. ML ഉപയോഗിച്ച് learn ചെയ്യാൻ കഴിയും. Applications: AMRs, surgical robots, collaborative assembly." }
+    ],
+    "ex_en": "Analogy: (1) A door that just opens/closes = Limited Sequence. (2) GPS navigation that cares only about destination, not exact road = PTP. (3) A train that must follow exact tracks precisely = Continuous Path. (4) A self-driving car that senses, decides, and adapts = Intelligent Control.",
+    "ex_ml": "Analogy: (1) Open/close മാത്രം ചെയ്യുന്ന door = Limited Sequence. (2) Destination care ചെയ്യുന്ന GPS, exact road ഇല്ല = PTP. (3) Exact tracks follow ചെയ്യേണ്ട train = Continuous Path. (4) Sense, decide, adapt ചെയ്യുന്ന self-driving car = Intelligent Control."
+  },
+  {
+    "module": 3,
+    "num": 19,
+    "title": "End Effectors – Grippers & Tools",
+    "ml_title": "End Effectors – Grippers & Tools",
+    "def_en": "An end effector is the device attached to the end of a robot's wrist that allows it to interact with the environment and perform specific tasks. It is the robot's 'hand'. End effectors are classified into two types: Grippers (to hold/move objects) and Tools (to perform operations on objects).",
+    "def_ml": "End effector, robot-ന്റെ wrist-ന്റെ end-ൽ attach ചെയ്ത് environment interact ചെയ്യാൻ ഉള്ള device ആണ്. Robot-ന്റെ 'hand'. രണ്ട് types: Grippers (objects hold/move ചെയ്യാൻ) ഉം Tools (objects-ൽ operations perform ചെയ്യാൻ) ഉം.",
+    "keypoints": [
+      { "en": "<strong>Grippers:</strong> Designed to grasp, hold, and release objects for material handling. Types: Mechanical Grippers (fingers applying pressure), Vacuum/Suction Grippers (suction cups for flat/delicate objects), Magnetic Grippers (electromagnets for ferrous metallic parts).", "ml": "Material handling-ന് objects grasp, hold, release ചെയ്യുന്നു. Types: Mechanical (fingers applying pressure), Vacuum/Suction (flat/delicate objects suction cups), Magnetic (ferrous metallic parts electromagnets)." },
+      { "en": "<strong>Tools:</strong> Robot 'manipulates' the tool to perform a specific operation on the workpiece. Common tools: Welding Torches (automotive welding), Spray Painting Guns (uniform coating), Drilling/Grinding Spindles (machining), Water Jet/Laser Cutting (precision cutting).", "ml": "Robot tool 'manipulate' ചെയ്ത് workpiece-ൽ specific operation perform. Common tools: Welding Torches (automotive), Spray Guns (uniform coating), Drilling/Grinding Spindles (machining), Water Jet/Laser Cutting (precision)." },
+      { "en": "<strong>Choice depends on:</strong> Robot anatomy (reach, orientation), Control system (programming for precise timing), Safety and diagnostics (error detection if gripper fails to pick up a part).", "ml": "Choice depend ചെയ്യുന്നത്: Robot anatomy (reach, orientation), Control system (precise timing programming), Safety & diagnostics (gripper part pick fail-ആയാൽ error detection)." }
+    ],
+    "ex_en": "In a car manufacturing plant: Articulated robot with a Welding Torch end effector welds the car body (Tool). Another robot with a Vacuum Gripper picks up glass panels and places them on the car (Gripper). A Magnetic Gripper robot sorts steel stampings on the production line.",
+    "ex_ml": "Car manufacturing plant: Welding Torch end effector ഉള്ള articulated robot car body weld ചെയ്യുന്നു (Tool). Vacuum Gripper robot glass panels pick up ചെയ്ത് car-ൽ place ചെയ്യുന്നു (Gripper). Magnetic Gripper robot steel stampings sort ചെയ്യുന്നു."
+  },
+  {
+    "module": 3,
+    "num": 20,
+    "title": "Robot Programming – Lead-Through, Powered Lead-Through, Motion Programming",
+    "ml_title": "Robot Programming – Lead-Through, Powered Lead-Through, Motion Programming",
+    "def_en": "Robot programming is the process of defining the path and tasks a robot must perform. It bridges the robot's physical anatomy and control system. Three main methods: Manual Lead-Through, Powered Lead-Through (Teach Pendant), and Motion/Textual Programming.",
+    "def_ml": "Robot-ന്റെ path ഉം tasks ഉം define ചെയ്യുന്ന process ആണ് robot programming. Physical anatomy ഉം control system ഉം bridge ചെയ്യുന്നു. Three main methods: Manual Lead-Through, Powered Lead-Through (Teach Pendant), Motion/Textual Programming.",
+    "keypoints": [
+      { "en": "<strong>Manual Lead-Through:</strong> Programmer physically grasps robot arm and 'walks' it through the required path. Controller records joint positions at high frequency. Best for Continuous Path tasks (spray painting, arc welding) requiring smooth fluid motion.", "ml": "Programmer physically robot arm grasp ചെയ്ത് required path-ൽ 'walk' ചെയ്യുന്നു. Controller joint positions high frequency-ൽ record. Smooth fluid motion ആവശ്യമുള്ള Continuous Path tasks-ന് best (spray painting, welding)." },
+      { "en": "<strong>Powered Lead-Through (Teach Pendant):</strong> Uses a handheld teach pendant with buttons/joysticks to drive the robot. Robot is moved to desired position, programmer presses 'record' to save that point as a waypoint. Best for Point-to-Point control.", "ml": "Handheld teach pendant-ന്റെ buttons/joysticks-ഉപയോഗിച്ച് robot drive ചെയ്യുന്നു. Desired position-ൽ record press ചെയ്ത് waypoint save. PTP control-ന് best." },
+      { "en": "<strong>Motion/Textual Programming:</strong> Uses text-based programming languages and algorithms to define robot behavior. Supports complex logic (if-then), multi-sensor integration, AI/ML. Can be developed 'offline' (less production downtime). Extremely precise (coordinates defined mathematically).", "ml": "Text-based programming languages ഉം algorithms ഉം ഉപയോഗിച്ച് robot behavior define. Complex logic (if-then), multi-sensor, AI/ML support. 'Offline' develop ചെയ്യാം (production downtime കുറവ്). Extremely precise (coordinates mathematically defined)." },
+      { "en": "<strong>Advantages/Disadvantages:</strong> Lead-through = intuitive, no coding needed, BUT causes production downtime and limited to simple logic. Motion Programming = complex logic possible, offline development, very precise, BUT needs programming knowledge.", "ml": "Lead-through = intuitive, coding ഇല്ല, BUT production downtime, simple logic only. Motion Programming = complex logic, offline development, precise, BUT programming knowledge ആവശ്യം." }
+    ],
+    "ex_en": "A car factory spray painter teaches a robot by manually guiding the robot arm through the exact painting path (Manual Lead-Through). A welding robot is programmed by a technician using a teach pendant to set 50 spot weld positions (Powered Lead-Through). A warehouse AMR is programmed in code with complex if-then navigation logic (Motion Programming).",
+    "ex_ml": "Car factory spray painter: manually robot arm guide ചെയ്ത് painting path teach (Manual Lead-Through). Welding robot: technician teach pendant ഉപയോഗിച്ച് 50 spot weld positions set (Powered Lead-Through). Warehouse AMR: code-ൽ complex if-then navigation logic (Motion Programming)."
+  },
+  {
+    "module": 3,
+    "num": 21,
+    "title": "Discrete Process Control – Logic Control, Sequence Control & PLC Components",
+    "ml_title": "Discrete Process Control – Logic Control, Sequence Control & PLC Components",
+    "def_en": "Discrete process control handles systems where variables change at discrete moments (ON/OFF, Open/Closed). Logic Control determines output based on CURRENT inputs only (no memory). Sequence Control requires a step-by-step process where each step depends on the previous one.",
+    "def_ml": "Discrete process control, variables discrete moments-ൽ change ആകുന്ന systems handle ചെയ്യുന്നു (ON/OFF, Open/Closed). Logic Control: CURRENT inputs-ൽ based-ആയി output determine (memory ഇല്ല). Sequence Control: step-by-step process, ഓരോ step-ഉം previous one-ൽ depend.",
+    "keypoints": [
+      { "en": "<strong>Logic Control (AND, OR, NOT):</strong> AND — output ON only if ALL inputs ON (machine starts only if Start Button AND Safety Guard both active). OR — output ON if ANY input ON (alarm if Smoke Sensor A OR Pull Station B activated). NOT — output is opposite of input. Used primarily for safety interlocks.", "ml": "AND: ALL inputs ON-ആണെങ്കിൽ മാത്രം output ON. OR: ANY input ON-ആണെങ്കിൽ output ON. NOT: input-ന്റെ opposite. Safety interlocks-ന് primarily use." },
+      { "en": "<strong>Sequence Control — Event-Driven:</strong> Next step triggered by a change in system state. Example: conveyor moves until proximity sensor detects bottle at filling station.", "ml": "Next step: system state change trigger ചെയ്യുന്നു. ഉദാ: conveyor move ചെയ്യുന്നു, proximity sensor filling station-ൽ bottle detect ചെയ്യുംവരെ." },
+      { "en": "<strong>Sequence Control — Time-Driven:</strong> Next step triggered by passage of specific time. Example: washing machine agitates for exactly 10 minutes before switching to drain.", "ml": "Next step: specific time passage trigger ചെയ്യുന്നു. ഉദാ: washing machine exactly 10 minutes agitate ചെയ്ത് drain-ലേക്ക് switch." },
+      { "en": "<strong>PLC Components (detailed):</strong> CPU (reads inputs, executes ladder logic, updates outputs), Input Modules (signals from limit switches, push buttons, photoelectric cells), Output Modules (signals to motors, solenoids, indicators), Memory (stores user program & I/O status), Power Supply (AC to low-voltage DC), Programming Device (PC or handheld terminal).", "ml": "CPU: inputs read, ladder logic execute, outputs update. Input Modules: limit switches, push buttons, photoelectric cells-ൽ നിന്ന് signals. Output Modules: motors, solenoids, indicators-ലേക്ക് signals. Memory: user program & I/O status. Power Supply: AC to DC. Programming Device: PC or handheld." }
+    ],
+    "ex_en": "A bottling plant PLC: Logic control — bottle MUST be present (proximity sensor ON) AND cap feeder MUST be ready (sensor ON) before capping motor starts (AND logic). Sequence control — Fill bottle (step 1) → wait until full (event) → cap (step 2) → label (step 3) → reject if underweight (step 4).",
+    "ex_ml": "Bottling plant PLC: Logic control — bottle present (proximity ON) AND cap feeder ready (sensor ON) ആണെങ്കിൽ മാത്രം capping motor start (AND logic). Sequence: bottle fill (step 1) → full ആകുംവരെ wait (event) → cap (step 2) → label (step 3) → underweight-ആണെങ്കിൽ reject (step 4)."
+  },
+  {
+    "module": 4,
+    "num": 22,
+    "title": "Evolution from Automation to CIM (NC → CNC → DNC → FMS → CIM)",
+    "ml_title": "Automation-ൽ നിന്ന് CIM-ലേക്കുള്ള Evolution",
+    "def_en": "Computer Integrated Manufacturing (CIM) evolved through five key stages, each adding more integration, flexibility, and intelligence to manufacturing systems.",
+    "def_ml": "Computer Integrated Manufacturing (CIM) five key stages-ൽ ആണ് evolve ആയത്, ഓരോ stage-ഉം more integration, flexibility, intelligence manufacturing systems-ൽ add ചെയ്തു.",
+    "keypoints": [
+      { "en": "<strong>1. NC (1950s):</strong> Numerical Control — machine tools controlled using coded instructions. Enabled repeated tasks with greater accuracy without manual operation.", "ml": "Numerical Control (1950s) — coded instructions ഉപയോഗിച്ച് machine tools control. Manual operation ഇല്ലാതെ repeated tasks greater accuracy-ൽ." },
+      { "en": "<strong>2. CNC:</strong> Computer Numerical Control — computer stores and processes control instructions. Programs can be edited, modified, transferred automatically. Improved flexibility, simpler setup.", "ml": "Computer control instructions store ഉം process ഉം ചെയ്യുന്നു. Programs edit, modify, transfer automatically. Improved flexibility, simpler setup." },
+      { "en": "<strong>3. DNC:</strong> Direct Numerical Control — connects several CNC machines to a central computer. Coordinates operations, improved management of multiple machines, central control.", "ml": "Several CNC machines ഒരു central computer-ലേക്ക് connect ചെയ്യുന്നു. Operations coordinate, multiple machines improved management, central control." },
+      { "en": "<strong>4. FMS:</strong> Flexible Manufacturing System — combines CNC machines, robots, and automated material handling under computer supervision. Capable of producing various products with minimal setup time.", "ml": "CNC machines, robots, automated material handling computer supervision-ൽ combine ചെയ്യുന്നു. Minimal setup time-ൽ various products produce ചെയ്യാൻ capable." },
+      { "en": "<strong>5. CIM:</strong> Computer Integrated Manufacturing — highest stage. Integrates ALL activities: design, planning, production, quality control, and business operations. The logical extension of automation.", "ml": "Highest stage. ALL activities integrate: design, planning, production, quality control, business operations. Automation-ന്റെ logical extension." }
+    ],
+    "ex_en": "Think of it as software versioning: NC was v1.0 (basic coded control), CNC was v2.0 (computer-based, editable), DNC was v2.5 (networked CNC), FMS was v3.0 (flexible, multi-machine, robots), CIM is v4.0 (everything integrated — from customer order to shipping, all computer-connected).",
+    "ex_ml": "Software versions ആയി think ചെയ്യൂ: NC = v1.0 (basic coded control), CNC = v2.0 (computer, editable), DNC = v2.5 (networked CNC), FMS = v3.0 (flexible, multi-machine, robots), CIM = v4.0 (everything integrated — customer order മുതൽ shipping വരെ all computer-connected)."
+  },
+  {
+    "module": 4,
+    "num": 23,
+    "title": "Components & Functions of CIM",
+    "ml_title": "CIM-ന്റെ Components & Functions",
+    "def_en": "CIM (Computer Integrated Manufacturing) integrates all manufacturing activities through computer-based communication. Its key components include CAD, CAM, Product Planning & Control, Automated Material Handling, Manufacturing Process Control, Quality Control, and a central Database/Communication Network.",
+    "def_ml": "CIM, computer-based communication-ൽ all manufacturing activities integrate ചെയ്യുന്നു. Key components: CAD, CAM, PPC, Automated Material Handling, Manufacturing Process Control, Quality Control, Database/Communication Network.",
+    "keypoints": [
+      { "en": "<strong>CAD (Computer-Aided Design):</strong> Supports creation, modification, and analysis of product designs using computer graphics. CAD output becomes the input for downstream activities like planning and manufacturing.", "ml": "Computer graphics ഉപയോഗിച്ച് product designs create, modify, analyze. CAD output → downstream planning ഉം manufacturing ഉം-ന്റെ input." },
+      { "en": "<strong>CAM (Computer-Aided Manufacturing):</strong> Uses design data to generate machining/manufacturing instructions. NC code generation, tool path optimization, simulation of operations.", "ml": "Design data → machining/manufacturing instructions generate. NC code generation, tool path optimization, simulation." },
+      { "en": "<strong>PPC (Product Planning & Control):</strong> Manages material requirements, capacity planning, and production scheduling. Information maintained in database, updated automatically as production progresses.", "ml": "Material requirements, capacity planning, production scheduling manage. Database-ൽ information maintain, production progress-ൽ automatically update." },
+      { "en": "<strong>Automated Material Handling & Storage:</strong> Conveyors, robots, AGVs (Automated Guided Vehicles) handle physical movement of parts between workstations.", "ml": "Conveyors, robots, AGVs — workstations-ൽ parts-ന്റെ physical movement handle." },
+      { "en": "<strong>Manufacturing Process Control:</strong> Real-time control systems monitor process parameters and adjust operations automatically. E.g., CNC controllers, PLCs.", "ml": "Real-time control systems process parameters monitor ചെയ്ത് operations automatically adjust. ഉദാ: CNC controllers, PLCs." },
+      { "en": "<strong>Quality Control & Inspection:</strong> Automated inspection using sensors and vision systems to check product dimensions and surface quality.", "ml": "Sensors ഉം vision systems ഉം ഉപയോഗിച്ച് automated inspection — product dimensions, surface quality check." },
+      { "en": "<strong>Database & Communication Network:</strong> Centralized database links all subsystems. Ensures smooth flow of information between design, planning, and production.", "ml": "Centralized database all subsystems link. Design, planning, production തമ്മിൽ smooth information flow ensure." }
+    ],
+    "ex_en": "In a CIM factory: A designer uses CAD to design a bracket. CAM converts it to NC code. PPC schedules the machining. AGVs deliver raw material to the CNC machine. The CNC machines the part. Vision system inspects it. All data flows through the central database. That's CIM.",
+    "ex_ml": "CIM factory: Designer CAD-ൽ bracket design ചെയ്യുന്നു. CAM NC code-ആക്കുന്നു. PPC machining schedule ചെയ്യുന്നു. AGVs raw material CNC-ലേക്ക് deliver. CNC machine ചെയ്യുന്നു. Vision system inspect ചെയ്യുന്നു. All data central database-ൽ flow. That's CIM."
+  },
+  {
+    "module": 4,
+    "num": 24,
+    "title": "Role of Robotics in CIM",
+    "ml_title": "CIM-ൽ Robotics-ന്റെ Role",
+    "def_en": "Robots serve as the physical link between the digital control environment and the mechanical processes on the shop floor in a CIM system. They are the 'execution arm' of CIM, performing tasks planned and monitored by computers.",
+    "def_ml": "CIM system-ൽ robots digital control environment ഉം shop floor mechanical processes ഉം തമ്മിലുള്ള physical link ആണ്. Computers plan ചെയ്ത് monitor ചെയ്യുന്ന tasks execute ചെയ്യുന്ന CIM-ന്റെ 'execution arm'.",
+    "keypoints": [
+      { "en": "<strong>Robots in FMS:</strong> Loading/unloading parts from CNC machines, transferring components between workstations, performing assembly/welding/inspection, handling tools and fixtures automatically.", "ml": "CNC machines-ൽ parts loading/unloading, workstations-ൽ components transfer, assembly/welding/inspection perform, tools/fixtures automatically handle." },
+      { "en": "<strong>Robots in CIM:</strong> Operate as part of an integrated network connecting design, planning, and manufacturing. Receive digital instructions directly from the control computer. Return performance feedback for monitoring and optimization. Coordinate production flow.", "ml": "Design, planning, manufacturing connect ചെയ്യുന്ന integrated network-ന്റെ part ആയി operate. Control computer-ൽ നിന്ന് directly digital instructions receive. Performance feedback return ചെയ്ത് monitor ഉം optimize ഉം ചെയ്യുന്നു. Production flow coordinate." },
+      { "en": "<strong>Why robots enhance CIM:</strong> High flexibility (can handle product changes without major hardware changes), improved safety (reduces direct human intervention in hazardous tasks), enhanced manufacturing efficiency, physical changes to digital instructions translated seamlessly.", "ml": "High flexibility (product changes without major hardware changes handle), improved safety (hazardous tasks-ൽ human intervention കുറയ്ക്കുന്നു), manufacturing efficiency enhance, digital instructions seamlessly physical action-ആക്കുന്നു." }
+    ],
+    "ex_en": "In an automotive CIM plant: CAD designs a new car door. CAM generates welding paths. A central computer sends instructions to 6-axis articulated robots. Robots weld the door, an AGV moves it to the painting station, another robot sprays paint. Vision systems check quality — all connected, all automated.",
+    "ex_ml": "Automotive CIM plant: CAD new car door design ചെയ്യുന്നു. CAM welding paths generate. Central computer 6-axis articulated robots-ലേക്ക് instructions send. Robots door weld, AGV painting station-ലേക്ക് move, another robot paint spray, vision systems quality check — all connected, all automated."
+  },
+  {
+    "module": 4,
+    "num": 25,
+    "title": "Digital Manufacturing, Intelligent Manufacturing System (IMS) & Smart Manufacturing",
+    "ml_title": "Digital Manufacturing, IMS & Smart Manufacturing",
+    "def_en": "These three concepts represent progressive stages of computer integration in manufacturing, from virtual simulation (Digital Manufacturing) to self-learning systems (IMS) to fully connected, IoT-driven factories (Smart Manufacturing).",
+    "def_ml": "ഈ മൂന്ന് concepts manufacturing-ൽ computer integration-ന്റെ progressive stages represent ചെയ്യുന്നു: virtual simulation (Digital Manufacturing) → self-learning systems (IMS) → fully connected IoT-driven factories (Smart Manufacturing).",
+    "keypoints": [
+      { "en": "<strong>Digital Manufacturing:</strong> Uses computer models, simulation, and process data to plan and evaluate manufacturing BEFORE physical production. Design and production information stored and shared across departments. Ensures consistency and reduces setup errors.", "ml": "Physical production-ന് മുൻപ് computer models, simulation, process data ഉപയോഗിച്ച് manufacturing plan ഉം evaluate ഉം ചെയ്യുന്നു. Design ഉം production information ഉം departments-ൽ store, share. Consistency ensure, setup errors reduce." },
+      { "en": "<strong>Intelligent Manufacturing System (IMS):</strong> Learns and makes decisions using AI techniques — expert systems, fuzzy logic, neural networks. Detects process changes, adjusts parameters automatically, optimizes production schedules without human intervention.", "ml": "AI techniques (expert systems, fuzzy logic, neural networks) ഉപയോഗിച്ച് learn ചെയ്ത് decisions ചെയ്യുന്നു. Process changes detect, parameters automatically adjust, human intervention ഇല്ലാതെ production schedules optimize." },
+      { "en": "<strong>Smart Manufacturing:</strong> Current trend — combines CIM with IoT, data analytics, and computer communication. Continuously collects data from machines, analyzes it, uses results to control operations in real time. Self-monitoring and self-improving systems.", "ml": "Current trend — CIM + IoT + data analytics + computer communication. Machines-ൽ നിന്ന് continuously data collect, analyze, real-time operations control. Self-monitoring, self-improving systems." }
+    ],
+    "ex_en": "Analogy: Digital Manufacturing = architect doing a virtual walkthrough before laying a single brick. IMS = a factory that 'learns' from last month's data to auto-tune its machines. Smart Manufacturing = the entire factory talking to itself via IoT sensors and adjusting production in real time without human operators.",
+    "ex_ml": "Analogy: Digital Manufacturing = single brick lay ചെയ്യുന്നതിന് മുൻപ് architect virtual walkthrough. IMS = last month's data-ൽ നിന്ന് 'learn' ചെയ്ത് machines auto-tune ചെയ്യുന്ന factory. Smart Manufacturing = IoT sensors-ൽ ഉടനീളം factory itself-ൽ talk ചെയ്ത് human operators ഇല്ലാതെ real-time production adjust."
+  },
+  {
+    "module": 4,
+    "num": 26,
+    "title": "Machine Intelligence (MI), AI in Robotics – Fuzzy Logic & Neural Networks",
+    "ml_title": "Machine Intelligence, AI in Robotics – Fuzzy Logic & Neural Networks",
+    "def_en": "Machine Intelligence (MI) is the ability of a machine or robotic system to exhibit decision-making, learning, and reasoning capabilities similar to human intelligence. AI enables robots to sense, analyze, and respond to their environment. Key AI techniques in robotics: Fuzzy Logic and Neural Networks.",
+    "def_ml": "Machine Intelligence (MI) — ഒരു machine/robotic system-ന് human intelligence-ഐ similar ആയ decision-making, learning, reasoning capabilities exhibit ചെയ്യാനുള്ള ability. AI, robots-ന് environment sense, analyze, respond ചെയ്യാൻ enable. Key AI techniques: Fuzzy Logic, Neural Networks.",
+    "keypoints": [
+      { "en": "<strong>Scope of MI:</strong> Perception (collecting & interpreting sensor data), Learning (improving from past experience), Reasoning (making decisions from available data), Adaptation (adjusting control parameters to process variations), Planning & Execution (performing sequences to meet objectives).", "ml": "Perception (sensor data collect & interpret), Learning (past experience-ൽ നിന്ന് improve), Reasoning (available data-ൽ decisions), Adaptation (process variations-ൽ control parameters adjust), Planning & Execution (objectives meet ചെയ്യാൻ sequences)." },
+      { "en": "<strong>Fuzzy Logic:</strong> Rule-based reasoning using degrees of truth (not strict True/False). 3 stages: Fuzzification (numerical sensor data → linguistic variables), Rule Evaluation (IF-THEN rules → determine action), Defuzzification (fuzzy results → control signals for actuators). Used in: speed control, obstacle avoidance, adaptive path correction.", "ml": "Rule-based reasoning, degrees of truth (strict T/F ഇല്ല). 3 stages: Fuzzification (numerical sensor data → linguistic variables), Rule Evaluation (IF-THEN rules → action), Defuzzification (fuzzy results → actuator control signals). Use: speed control, obstacle avoidance, path correction." },
+      { "en": "<strong>Neural Networks:</strong> Inspired by the human brain. Layers of interconnected nodes process and learn from data. Input layer (sensor data), Hidden layers (processing & learning), Output layer (control signals). Used for: object recognition, motion control, path planning, robot vision, force control.", "ml": "Human brain-ൽ inspired. Layers of interconnected nodes data process ഉം learn ഉം ചെയ്യുന്നു. Input layer (sensor data), Hidden layers (processing & learning), Output layer (control signals). Use: object recognition, motion control, path planning, robot vision." },
+      { "en": "<strong>Neuro-Fuzzy System (Integration):</strong> Combines fuzzy logic (reasoning capability) with neural networks (learning & adaptation). Hybrid helps robots automatically adjust control parameters and improve performance. Used in: intelligent motion, adaptive gripping, navigation in dynamic environments.", "ml": "Fuzzy logic (reasoning) + neural networks (learning & adaptation) combine. Robots automatically control parameters adjust ഉം performance improve ഉം ചെയ്യുന്നു. Use: intelligent motion, adaptive gripping, dynamic environments-ൽ navigation." }
+    ],
+    "ex_en": "Fuzzy Logic example: Robot speed controller — 'if obstacle is VERY CLOSE, slow down A LOT; if SOMEWHAT CLOSE, slow down A LITTLE' (degrees, not just stop/go). Neural Network example: A robot vision system trained on 10,000 images of defective parts learns to spot defects that weren't explicitly programmed.",
+    "ex_ml": "Fuzzy Logic: Robot speed controller — 'obstacle VERY CLOSE-ആണെങ്കിൽ A LOT slow down; SOMEWHAT CLOSE-ആണെങ്കിൽ A LITTLE slow down' (degrees, stop/go ഇല്ല). Neural Network: 10,000 defective part images-ൽ train ചെയ്ത robot vision system explicitly program ചെയ്യാത്ത defects spot ചെയ്യാൻ learn ചെയ്യുന്നു."
+  },
+  {
+    "module": 4,
+    "num": 27,
+    "title": "Structure & Operation of Flexible Manufacturing System (FMS)",
+    "ml_title": "Flexible Manufacturing System (FMS) – Structure & Operation",
+    "def_en": "A Flexible Manufacturing System (FMS) is a computer-controlled production setup that uses a group of automated machines and material handling equipment to produce a variety of parts with minimal manual intervention. The goal is to combine the efficiency of mass production with the flexibility of custom manufacturing.",
+    "def_ml": "FMS, automated machines ഉം material handling equipment ഉം ഒരു group-ആക്കി computer control-ൽ operate ചെയ്ത് minimal manual intervention-ൽ variety of parts produce ചെയ്യുന്ന production setup ആണ്. Goal: mass production efficiency + custom manufacturing flexibility.",
+    "keypoints": [
+      { "en": "<strong>Structure – 4 Key Elements:</strong> (1) Workstations — CNC machines, assembly units, inspection stations capable of multiple operations. (2) Material Handling System — AGVs, conveyors, robots that transfer materials between machines. (3) Computer Control System — central computer scheduling jobs, routing materials, monitoring performance. (4) Tool & Storage System — AS/RS (Automated Storage & Retrieval Systems) and tool magazines.", "ml": "(1) Workstations: CNC machines, assembly units, inspection stations. (2) Material Handling: AGVs, conveyors, robots. (3) Computer Control: central computer scheduling, routing, monitoring. (4) Tool & Storage: AS/RS, tool magazines." },
+      { "en": "<strong>Operation:</strong> Process begins → computer automatically selects machines, tools, route for each part → robots/AGVs move materials between stations per planned sequence → real-time monitoring ensures coordination and immediate correction of delays/breakdowns.", "ml": "Process begin → computer each part-ന് machines, tools, route automatically select → robots/AGVs planned sequence-ൽ materials stations-ൽ move → real-time monitoring coordination ensure, delays/breakdowns immediately correct." },
+      { "en": "<strong>Advantages of FMS:</strong> Reduced setup time, higher equipment utilization, better quality control, faster response to design changes, ability to produce varied components efficiently.", "ml": "Reduced setup time, higher equipment utilization, better quality control, faster response to design changes, varied components efficiently produce." }
+    ],
+    "ex_en": "A car parts FMS: 5 CNC machining centers, AGVs carrying raw castings between them, a central computer deciding which machine does each cut based on current workload, and an AS/RS automatically delivering the right cutting tools. The whole system can shift from making axle shafts to making gear blanks just by loading a new program.",
+    "ex_ml": "Car parts FMS: 5 CNC machining centers, AGVs raw castings carry, central computer current workload based-ആയി each machine-ൽ which cut decide, AS/RS automatically right cutting tools deliver. New program load ചെയ്ത് axle shafts-ൽ നിന്ന് gear blanks-ലേക്ക് easily shift ചെയ്യാം."
+  },
+  {
+    "module": 4,
+    "num": 28,
+    "title": "AI in Manufacturing – Process Planning, Scheduling, Control, Quality & Predictive Maintenance",
+    "ml_title": "Manufacturing-ൽ AI – Planning, Scheduling, Quality & Predictive Maintenance",
+    "def_en": "AI enables automation systems to not only execute commands but also to think, learn, and make intelligent decisions based on data. AI bridges the gap between raw sensor data and intelligent manufacturing by combining data analytics, learning algorithms, and reasoning techniques.",
+    "def_ml": "AI, automation systems-ന് commands execute ചെയ്യൽ മാത്രമല്ല, data-based-ആയി think, learn, intelligent decisions ചെയ്യൽ ഉം enable ചെയ്യുന്നു. Data analytics, learning algorithms, reasoning techniques combine ചെയ്ത് AI raw sensor data ഉം intelligent manufacturing ഉം തമ്മിൽ bridge ചെയ്യുന്നു.",
+    "keypoints": [
+      { "en": "<strong>AI in Process Planning (CAPP):</strong> Transfers CAD design data into optimized manufacturing instructions. Expert/rule-based AI auto-selects tools, machining parameters, process sequences, estimates cycle time. Adjusts tool paths dynamically for material variations or machine wear.", "ml": "CAD design data → optimized manufacturing instructions transfer. AI auto-selects tools, machining parameters, process sequences, cycle time estimate. Material variations / machine wear-ന് dynamically tool paths adjust." },
+      { "en": "<strong>AI in Scheduling:</strong> Uses genetic algorithms, neural networks, fuzzy scheduling to analyze production demand, machine availability, maintenance needs. Minimizes idle time. Auto re-optimizes when disruptions occur (equipment failure, material delay).", "ml": "Genetic algorithms, neural networks, fuzzy scheduling ഉപയോഗിച്ച് production demand, machine availability, maintenance analyze. Idle time minimize. Disruptions (equipment failure, material delay) occur ചെയ്താൽ auto re-optimize." },
+      { "en": "<strong>AI in Process Control:</strong> Real-time sensor data to detect parameters (temperature, speed, pressure) and adjust immediately. Feedback systems enhance accuracy, reduce waste, maintain consistent quality.", "ml": "Real-time sensor data-ൽ parameters (temperature, speed, pressure) detect, immediately adjust. Feedback systems accuracy enhance, waste reduce, consistent quality maintain." },
+      { "en": "<strong>AI Quality Monitoring:</strong> Machine vision + neural networks + fuzzy classifiers detect minute defects in real time. Vision systems inspect dimensions, surface finish, color, assembly accuracy. AI continuously learns new defect patterns.", "ml": "Machine vision + neural networks + fuzzy classifiers real-time-ൽ minute defects detect. Dimensions, surface finish, color, assembly accuracy inspect. AI continuously new defect patterns learn." },
+      { "en": "<strong>AI Predictive Maintenance:</strong> Analyzes historical data, sensor readings, operation logs to detect early signs of wear. Schedules maintenance proactively before failure. Often combines IoT and cloud platform data.", "ml": "Historical data, sensor readings, operation logs analyze ചെയ്ത് early wear signs detect. Failure-ന് മുൻപ് proactively maintenance schedule. Often IoT + cloud platform data combine." }
+    ],
+    "ex_en": "A smartphone manufacturing line: AI process planning auto-selects soldering parameters for each PCB type. AI scheduling re-routes production when one SMT machine fails. AI vision inspection rejects boards with invisible micro-cracks. AI predictive maintenance alerts engineers 2 weeks before a pick-and-place machine is predicted to fail.",
+    "ex_ml": "Smartphone manufacturing line: AI process planning each PCB type-ന് soldering parameters auto-select. AI scheduling one SMT machine fail ആകുമ്പോൾ production re-route. AI vision inspection invisible micro-cracks ഉള്ള boards reject. AI predictive maintenance pick-and-place machine 2 weeks-ൽ fail predict ചെയ്ത് engineers alert."
+  },
+  {
+    "module": 4,
+    "num": 29,
+    "title": "Machine Learning (ML) for Process Optimization & Fault Diagnosis",
+    "ml_title": "Process Optimization & Fault Diagnosis-ന് Machine Learning",
+    "def_en": "Machine Learning (ML) is a subset of AI that enables systems to learn patterns from data and improve performance without explicit programming. In manufacturing, ML is used for process optimization, operational control, and fault diagnosis.",
+    "def_ml": "ML, AI-ന്റെ subset — systems data-ൽ നിന്ന് patterns learn ചെയ്ത് explicit programming ഇല്ലാതെ performance improve ചെയ്യുന്നു. Manufacturing-ൽ ML: process optimization, operational control, fault diagnosis-ന് use.",
+    "keypoints": [
+      { "en": "<strong>Process Optimization:</strong> ML analyzes large production datasets to find most efficient operating conditions. Suggests max yield, min waste. Continuously updates as more data arrives — enables dynamic optimization even under changing conditions. Example: ML auto-adjusts welding temperature or robot trajectory to maintain accuracy.", "ml": "Large production datasets analyze ചെയ്ത് most efficient operating conditions find. Max yield, min waste suggest. More data arrive ആകുമ്പോൾ continuously update — changing conditions-ലും dynamic optimization. ഉദാ: welding temperature / robot trajectory auto-adjust." },
+      { "en": "<strong>Fault Diagnosis:</strong> ML detects patterns in sensor data that precede equipment failures. Distinguishes between normal variation and early fault signatures. Enables root cause analysis without manual investigation.", "ml": "Equipment failures-ന് മുൻപ് sensor data-ൽ patterns detect. Normal variation ഉം early fault signatures ഉം distinguish. Manual investigation ഇല്ലാതെ root cause analysis enable." },
+      { "en": "<strong>Key advantage over traditional automation:</strong> Traditional systems follow fixed rules; ML systems improve themselves by learning from experience — adaptive to new products and conditions.", "ml": "Traditional systems: fixed rules. ML systems: experience-ൽ നിന്ന് learn ചെയ്ത് improve — new products ഉം conditions ഉം-ൽ adaptive." }
+    ],
+    "ex_en": "A CNC machining ML system: trained on 6 months of data, it learns that when spindle current rises 8% above normal AND vibration increases, a tool is about to break in the next 20 minutes. It automatically schedules a tool change, preventing a crash and scrap parts.",
+    "ex_ml": "CNC machining ML system: 6 months data-ൽ trained, spindle current 8% above normal ഉം vibration increase ഉം ആകുമ്പോൾ next 20 minutes-ൽ tool break ആകും എന്ന് learn ചെയ്യുന്നു. Automatically tool change schedule ചെയ്ത് crash ഉം scrap ഉം prevent."
+  },
+  {
+    "module": 4,
+    "num": 30,
+    "title": "Knowledge-Based & Expert Systems (KBS) in Manufacturing",
+    "ml_title": "Manufacturing-ൽ Knowledge-Based & Expert Systems",
+    "def_en": "A Knowledge-Based System (KBS) / Expert System is an AI program that stores and applies expert knowledge to solve complex problems. It mimics human reasoning using logical rules and decision structures. In manufacturing, KBS replaces or assists human experts in process planning, fault diagnosis, tool management, and quality control.",
+    "def_ml": "KBS / Expert System, expert knowledge store ചെയ്ത് complex problems solve ചെയ്യുന്ന AI program ആണ്. Logical rules ഉം decision structures ഉം ഉപയോഗിച്ച് human reasoning mimic ചെയ്യുന്നു. Manufacturing-ൽ: process planning, fault diagnosis, tool management, quality control-ൽ human experts-ഐ replace/assist.",
+    "keypoints": [
+      { "en": "<strong>Structure of Expert System:</strong> Knowledge Base — collection of facts, experience, rules about a specific domain (e.g., machining, quality control). Inference Engine — reasoning mechanism that applies logical rules to the knowledge base to draw conclusions or suggest solutions.", "ml": "Knowledge Base: specific domain-ന്റെ (machining, quality control) facts, experience, rules collection. Inference Engine: knowledge base-ൽ logical rules apply ചെയ്ത് conclusions draw / solutions suggest ചെയ്യുന്ന reasoning mechanism." },
+      { "en": "<strong>Applications in Manufacturing:</strong> Process Planning (selecting operations, tools, process sequencing based on product design). Fault Diagnosis (identifying causes of equipment malfunction by analyzing symptoms). Tool Management (recommending replacement schedules and compatible setups). Quality Control (interpreting test data, identifying root causes of defects). Maintenance (suggesting repair actions from previous cases).", "ml": "Process Planning: product design-ൽ based-ആയി operations, tools, sequences select. Fault Diagnosis: symptoms analyze ചെയ്ത് malfunction causes identify. Tool Management: replacement schedules recommend. Quality Control: test data interpret, defect root causes identify. Maintenance: previous cases-ൽ നിന്ന് repair actions suggest." }
+    ],
+    "ex_en": "A KBS in an aluminum die-casting factory: when a technician reports 'surface porosity defects', the expert system applies rules from its knowledge base ('IF porosity AND injection speed high THEN reduce injection speed AND increase intensification pressure') and recommends the exact parameter adjustments — just like an experienced die-casting expert would.",
+    "ex_ml": "Aluminum die-casting factory KBS: technician 'surface porosity defects' report ചെയ്യുമ്പോൾ, expert system knowledge base rules apply ചെയ്ത് ('IF porosity AND injection speed high THEN reduce speed AND increase pressure') exact parameter adjustments recommend — experienced die-casting expert ചെയ്യുന്നതുപോലെ."
+  }
+]
+  let doneSet = new Set(JSON.parse(localStorage.getItem('se_done_v2') || '[]'));
+
+function saveDone() { localStorage.setItem('se_done_v2', JSON.stringify([...doneSet])); }
+
+function updateProgress() {
+  const pct = (doneSet.size / topics.length) * 100;
+  document.getElementById('progressBar').style.width = pct + '%';
+  document.getElementById('doneCount').textContent = doneSet.size;
+}
+
+function renderTopics(list) {
+  const container = document.getElementById('topicList');
+  container.innerHTML = '';
+  list.forEach(t => {
+    const isDone = doneSet.has(t.num);
+    const item = document.createElement('div');
+    item.className = 'topic-item';
+    item.dataset.num = t.num;
+
+    const kpHtml = t.keypoints.map(k => `
+      <div class="kp-card">
+        <div class="kp-en">${k.en}</div>
+        <div class="kp-ml">🔹 ${k.ml}</div>
+      </div>
+    `).join('');
+
+    item.innerHTML = `
+      <div class="topic-header${isDone ? ' done' : ''}" onclick="toggleTopic(${t.num}, event)">
+        <span class="topic-num">${String(t.num).padStart(2,'0')}</span>
+        <div style="flex:1;min-width:0;">
+          <div class="topic-title">${t.title}</div>
+          <div class="topic-ml">${t.ml_title}</div>
+        </div>
+        <button class="check-btn${isDone ? ' done' : ''}" onclick="toggleDone(${t.num}, event)">${isDone ? '✓' : ''}</button>
+        <span class="chevron" id="chev-${t.num}">▼</span>
+      </div>
+      <div class="topic-body" id="body-${t.num}">
+        <div class="topic-content">
+          <div class="marks-badge">⭐ 5 Marks</div>
+
+          <div class="section">
+            <div class="section-label">📖 Definition</div>
+            <div class="def-en">${t.def_en}</div>
+            <div class="ml-block">${t.def_ml}</div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="section">
+            <div class="section-label">🔑 Key Points (English + മലയാളം)</div>
+            <div class="kp-list">${kpHtml}</div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="section">
+            <div class="section-label">💡 Real World Example</div>
+            <div class="example-wrap">
+              <div class="example-en">${t.ex_en}</div>
+              <div class="example-ml">${t.ex_ml}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+    container.appendChild(item);
+  });
+}
+
+function toggleTopic(num, e) {
+  if (e.target.classList.contains('check-btn') || e.target.closest && e.target.closest('.check-btn')) return;
+  const body = document.getElementById('body-' + num);
+  const chev = document.getElementById('chev-' + num);
+  const isOpen = body.classList.contains('open');
+  document.querySelectorAll('.topic-body').forEach(b => b.classList.remove('open'));
+  document.querySelectorAll('.chevron').forEach(c => c.classList.remove('open'));
+  if (!isOpen) {
+    body.classList.add('open');
+    chev.classList.add('open');
+    setTimeout(() => body.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 100);
+  }
+}
+
+function toggleDone(num, e) {
+  e.stopPropagation();
+  if (doneSet.has(num)) doneSet.delete(num);
+  else doneSet.add(num);
+  saveDone();
+  updateProgress();
+  const header = document.querySelector(`[data-num="${num}"] .topic-header`);
+  const btn = document.querySelector(`[data-num="${num}"] .check-btn`);
+  const isDone = doneSet.has(num);
+  header.classList.toggle('done', isDone);
+  btn.classList.toggle('done', isDone);
+  btn.textContent = isDone ? '✓' : '';
+}
+
+function filterTopics(q) {
+  const query = q.toLowerCase();
+  renderTopics(topics.filter(t => t.title.toLowerCase().includes(query) || t.ml_title.includes(query)));
+}
+
+renderTopics(topics);
+updateProgress();
+</script>
+</body>
+</html>
